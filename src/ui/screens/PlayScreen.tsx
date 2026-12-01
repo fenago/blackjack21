@@ -35,8 +35,8 @@ export default function PlayScreen() {
     <div className="bg-felt relative flex flex-1 flex-col overflow-hidden">
       <TableAmbience paused={busy || round.phase === 'settled' || round.phase === 'dealerTurn'} />
       <h1 className="sr-only">Play blackjack</h1>
-      <div className="relative z-10 mx-auto grid w-full max-w-[1544px] flex-1 gap-6 p-4 md:p-6 lg:grid-cols-[minmax(0,1fr)_var(--rail-w)]">
-        <div className="flex min-w-0 flex-col items-center gap-4">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1544px] flex-1 gap-6 p-4 md:px-6 md:py-4 lg:grid-cols-[minmax(0,1fr)_var(--rail-w)]">
+        <div className="flex min-w-0 flex-col items-center gap-3">
           <IntroNotice />
 
           {/* Phone HUD row */}

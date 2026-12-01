@@ -1,9 +1,9 @@
 import { WifiOff } from 'lucide-react'
-import { CARD_BACK_URL } from '@/types'
 import { cn } from '@/lib/utils'
 import { useGame } from '@/ui/hooks/useGame'
 import { useReducedMotion } from '@/ui/hooks/useReducedMotion'
 import { fmtInt } from '@/ui/lib/format'
+import { CardBack } from './CardBack'
 import { SHOE_ORIGIN_ID } from './PlayingCard'
 
 /** The shoe object on the table: origin of every deal, "Dealing…" shimmer when the API is slow (MV-01b). */
@@ -14,15 +14,9 @@ export function ShoeObject({ className }: { className?: string }) {
     <div className={cn('flex flex-col items-center gap-1', className)} aria-hidden={!dealingSlow}>
       <div id={SHOE_ORIGIN_ID} className="relative" style={{ width: 'calc(var(--card-w) * 0.8)', aspectRatio: 'var(--card-ratio)' }}>
         {[0, 1, 2].map((i) => (
-          <img
-            key={i}
-            src={CARD_BACK_URL}
-            alt=""
-            width={226}
-            height={314}
-            className="absolute inset-0 h-full w-full rounded-[6px] shadow-card"
-            style={{ transform: `translate(${i * 2}px, ${-i * 2}px) rotate(-8deg)` }}
-          />
+          <span key={i} className="absolute inset-0 overflow-hidden rounded-[6px] shadow-card" style={{ transform: `translate(${i * 2}px, ${-i * 2}px) rotate(-8deg)` }}>
+            <CardBack />
+          </span>
         ))}
         {dealingSlow && !reduced && (
           <span
@@ -41,8 +35,9 @@ export function ShoeObject({ className }: { className?: string }) {
 }
 
 export function OfflineBadge() {
-  const { shoeKind } = useGame()
-  if (shoeKind !== 'local') return null
+  const { shoeKind, requestedShoe } = useGame()
+  // Only after a real fallback from the API; the seeded ?shoe=local test shoe is intentional.
+  if (shoeKind !== 'local' || requestedShoe === 'local') return null
   return (
     <span className="glass-1 glass-flat inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-footnote font-semibold text-warning" data-testid="offline-badge" title="Cards from the built-in shuffler">
       <WifiOff aria-hidden className="size-3.5" />

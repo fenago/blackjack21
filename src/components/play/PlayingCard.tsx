@@ -1,6 +1,7 @@
 import { animate, motion } from 'motion/react'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
-import { CARD_BACK_URL, type Card } from '@/types'
+import type { Card } from '@/types'
+import { CardBack } from './CardBack'
 import { cn } from '@/lib/utils'
 import { cardAlt, cardRankShort, isRedSuit, suitSymbol } from '@/ui/lib/cards'
 import { distance, duration, ease, stagger, transition } from '@/ui/motion'
@@ -118,7 +119,7 @@ export const PlayingCard = memo(function PlayingCard({
             animate={{ opacity: showFace ? 0 : 1 }}
             transition={{ duration: duration.fast }}
           >
-            <img src={CARD_BACK_URL} width={226} height={314} alt="" className="h-full w-full rounded-[inherit]" />
+            <CardBack className="rounded-[inherit]" />
           </motion.div>
           {card && (
             <motion.div
@@ -139,7 +140,7 @@ export const PlayingCard = memo(function PlayingCard({
           transition={{ duration: flipDuration, ease: ease.standard }}
         >
           <div className="card-3d__face overflow-hidden">
-            <img src={CARD_BACK_URL} width={226} height={314} alt="" className="block h-full w-full" />
+            <CardBack />
           </div>
           <div className="card-3d__face card-3d__face--front overflow-hidden bg-card-face">
             {card && <Face card={card} />}

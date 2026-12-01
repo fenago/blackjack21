@@ -78,7 +78,7 @@ export function BannerZone() {
     )
   }
   return (
-    <div className="flex min-h-[72px] items-center justify-center md:min-h-24">
+    <div className="flex min-h-[72px] items-center justify-center md:min-h-[88px]">
       <AnimatePresence mode="wait">{content}</AnimatePresence>
     </div>
   )

@@ -42,11 +42,11 @@ export function CoachPanel() {
         value={prefs.coach}
         onValueChange={(v) => v && setPref('coach', v as CoachMode)}
         aria-label="Coach"
-        className="w-full"
+        className="grid w-full grid-cols-3 rounded-lg"
       >
-        <ToggleGroupItem value="off">Off</ToggleGroupItem>
-        <ToggleGroupItem value="after">Flag mistakes</ToggleGroupItem>
-        <ToggleGroupItem value="before">Show best move</ToggleGroupItem>
+        <ToggleGroupItem value="off" className="rounded-md px-2 text-center leading-tight">Off</ToggleGroupItem>
+        <ToggleGroupItem value="after" className="rounded-md px-2 text-center leading-tight">Flag mistakes</ToggleGroupItem>
+        <ToggleGroupItem value="before" className="rounded-md px-2 text-center leading-tight">Show best move</ToggleGroupItem>
       </ToggleGroup>
       {prefs.coach !== 'off' && (
         <p className="tabular text-callout" data-testid="coach-tally">

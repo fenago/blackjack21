@@ -60,6 +60,8 @@ export interface GameValue {
   /** Hole card is flipping: dealer total and result banner wait. */
   revealing: boolean
   shoeKind: ShoeKind
+  /** What the URL asked for (`?shoe=local` = seeded test shoe, never shown as "Offline"). */
+  requestedShoe: ShoeKind
   shoeReady: boolean
   remaining: number
   shoeSize: number
@@ -468,7 +470,7 @@ export function GameProvider({ children, search }: { children: ReactNode; search
 
   const value: GameValue = {
     round, roundNo, bankroll, bankrollDisplay: bankroll - staked, lastDelta, bet, betMessage, canDeal, dealReason, bankrollEmpty,
-    actions, busy, dealingSlow, clearing, dealerSkipping, revealing, shoeKind, shoeReady, remaining, shoeSize,
+    actions, busy, dealingSlow, clearing, dealerSkipping, revealing, shoeKind, requestedShoe: params.shoe, shoeReady, remaining, shoeSize,
     cutAt: shoeSize * (1 - rules.penetration), count, coachBest, hint, tally,
     addChip, clearBet, deal: () => void deal(), act: (a) => void act(a), skipDealer, dismissHint, resetBankroll,
   }

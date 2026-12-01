@@ -1,7 +1,9 @@
 // @vitest-environment node
 import type { SimConfig } from '@/types'
 import { DEFAULT_LIMITS, DEFAULT_RULES } from '@/types'
-import { runSimulation, PROGRESS_INTERVAL_MS } from '@/sim/runner'
+import { playRound, runSimulation, PROGRESS_INTERVAL_MS } from '@/sim/runner'
+import { LocalShoe } from '@/shoe'
+import { getStrategy } from '@/strategies'
 import { Welford, ci95, seriesStride, SeriesSampler } from '@/sim/stats'
 
 const cfg = (patch: Partial<SimConfig> = {}): SimConfig => ({
@@ -125,5 +127,26 @@ describe('runSimulation', () => {
   it('1-deck, 90% penetration runs without dealing table cards twice (safety net may fire)', () => {
     const r = runSimulation(cfg({ rules: { ...DEFAULT_RULES, decks: 1, penetration: 0.9 }, hands: 20_000 }))
     expect(r.hands).toBe(20_000)
+  })
+})
+
+describe('cut card', () => {
+  it('reshuffles only between rounds: a round that crosses the cut card finishes from the same shoe', () => {
+    const shoe = new LocalShoe({ decks: 6, penetration: 0.75, seed: 4 })
+    const s = getStrategy('basic-flat')
+    let crossedMidRound = 0
+    let reshuffles = 0
+    for (let i = 0; i < 5_000; i++) {
+      const due = shoe.needsReshuffle()
+      const idx = shoe.currentShoeIndex()
+      const x = playRound(s, shoe, null, DEFAULT_RULES, { limits: DEFAULT_LIMITS, baseUnit: 1, lastResult: null, lastNet: null, lastBet: null })
+      // the shoe index changes only via the between-rounds check at the start of the round
+      expect(shoe.currentShoeIndex()).toBe(idx + (due ? 1 : 0))
+      if (due) reshuffles++
+      const dealtAfter = shoe.dealtCount()
+      if (!due && dealtAfter >= 234 && dealtAfter - x.result.cardsSeen.length < 234) crossedMidRound++
+    }
+    expect(reshuffles).toBeGreaterThan(50)
+    expect(crossedMidRound).toBeGreaterThan(50) // the cut card was reached mid-round many times
   })
 })

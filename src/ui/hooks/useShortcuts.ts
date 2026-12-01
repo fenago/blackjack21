@@ -25,9 +25,9 @@ export function useShortcuts({ onAction, onDeal, onSkip, onHelp }: ShortcutHandl
       if (document.querySelector('[role="dialog"]')) return
       const target = document.activeElement
       if (isTyping(target)) return
-      if (e.key === '?') {
+      if (e.key === '?' && onHelp) {
         e.preventDefault()
-        onHelp?.()
+        onHelp()
         return
       }
       const k = e.key.toLowerCase()
@@ -36,7 +36,7 @@ export function useShortcuts({ onAction, onDeal, onSkip, onHelp }: ShortcutHandl
         onAction(KEY_ACTION[k])
         return
       }
-      if (e.key === ' ' || e.key === 'Enter') {
+      if ((e.key === ' ' || e.key === 'Enter') && (onDeal || onSkip)) {
         const interactive = target && target !== document.body && target.closest('button, a, [role="button"], [role="switch"], [role="radio"], input, select, textarea')
         if (onSkip) onSkip()
         if (interactive) return

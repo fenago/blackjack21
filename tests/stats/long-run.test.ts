@@ -5,9 +5,11 @@
  *   BJ21_LONG=1 BJ21_LONG_HANDS=10000000 npx vitest run tests/stats/long-run.test.ts   (benchmark gate)
  * Prints one line per graded benchmark (docs/strategy/benchmarks.md section 6).
  */
-import type { RulesConfig, SimConfig } from '@/types'
+import type { LastResult, RulesConfig, SimConfig } from '@/types'
 import { DEFAULT_LIMITS, DEFAULT_RULES } from '@/types'
-import { runSimulation } from '@/sim/runner'
+import { playRound, runSimulation } from '@/sim/runner'
+import { LocalShoe } from '@/shoe'
+import { getStrategy } from '@/strategies'
 import { BENCH, grade } from './benchmarks'
 
 const LONG = process.env.BJ21_LONG === '1'
@@ -43,6 +45,29 @@ describe.runIf(LONG)(`long run (${N.toLocaleString('en-US')} rounds per strategy
     for (const x of g) expect(x.pass, x.line).toBe(true)
     expect(basic.sd).toBeGreaterThan(1.12)
     expect(basic.sd).toBeLessThan(1.17)
+  }, 1_200_000)
+
+  it('basic-martingale EV per unit wagered matches basic-flat (ratio-estimator CI, benchmarks.md section 6)', () => {
+    const r = runSimulation(cfg(DEFAULT_RULES, ['basic-flat'], N))
+    const basicRho = r.perStrategy[0].evPerUnitWagered
+    const s = getStrategy('basic-martingale')
+    const shoe = new LocalShoe({ decks: 6, penetration: 0.75, seed: 21 })
+    let last: { lastResult: LastResult; lastNet: number | null; lastBet: number | null } = { lastResult: null, lastNet: null, lastBet: null }
+    // online moments: var(r - rho w) = var(r) - 2 rho cov(r, w) + rho^2 var(w)
+    let sr = 0, sw = 0, srr = 0, sww = 0, srw = 0
+    for (let i = 0; i < N; i++) {
+      const x = playRound(s, shoe, null, DEFAULT_RULES, { limits: DEFAULT_LIMITS, baseUnit: 1, ...last })
+      sr += x.net; sw += x.wagered; srr += x.net * x.net; sww += x.wagered * x.wagered; srw += x.net * x.wagered
+      last = { lastResult: x.net > 0 ? 'win' : x.net < 0 ? 'loss' : 'push', lastNet: x.net, lastBet: x.bet }
+    }
+    const rho = sr / sw
+    const mr = sr / N, mw = sw / N
+    const v = (srr / N - mr * mr) - 2 * rho * (srw / N - mr * mw) + rho * rho * (sww / N - mw * mw)
+    const se = Math.sqrt((v * N) / (N - 1)) / (mw * Math.sqrt(N))
+    const lo = rho - 1.96 * se, hi = rho + 1.96 * se
+    const pass = basicRho >= lo && basicRho <= hi
+    out(`${pass ? 'PASS' : 'FAIL'} basic-martingale EV/unit wagered ${(rho * 100).toFixed(3)}% [${(lo * 100).toFixed(3)}%, ${(hi * 100).toFixed(3)}%] contains basic-flat ${(basicRho * 100).toFixed(3)}%`)
+    expect(pass).toBe(true)
   }, 1_200_000)
 
   it('H17 and 6:5 presets: basic-flat', () => {
