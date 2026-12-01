@@ -134,3 +134,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes shoe-sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

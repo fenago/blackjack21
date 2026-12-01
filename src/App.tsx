@@ -1,22 +1,77 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
+import { lazy, Suspense, type ReactNode } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { AppShell } from '@/components/layout/AppShell'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { AnnouncerProvider } from '@/ui/hooks/useAnnouncer'
+import { GameProvider } from '@/ui/hooks/useGame'
+import { PrefsProvider } from '@/ui/hooks/usePrefs'
+import { useReducedMotion } from '@/ui/hooks/useReducedMotion'
+import { ShellProvider } from '@/ui/hooks/useShell'
+import { SimulationProvider } from '@/ui/hooks/useSimulation'
+import { ToastProvider } from '@/ui/hooks/useToasts'
 import PlayScreen from '@/ui/screens/PlayScreen'
-import SettingsScreen from '@/ui/screens/SettingsScreen'
 
-// Strategy Lab is lazy-loaded: it pulls in charts and the simulation worker client.
+// Strategy Lab is lazy-loaded (charts). The worker itself lives at app level (SimulationProvider).
 const LabScreen = lazy(() => import('@/ui/screens/LabScreen'))
 
-/** App shell placeholder (Kai). Nova owns this file from here on. */
+function Motion({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion()
+  return <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>{children}</MotionConfig>
+}
+
+function LabFallback() {
+  return (
+    <div className="bg-lab flex-1 p-6" aria-busy="true">
+      <div className="skeleton mx-auto h-8 max-w-[1200px]" />
+    </div>
+  )
+}
+
+/** Providers live above the routes so a Play hand and a Lab run both survive navigation. */
 export default function App() {
   return (
-    <BrowserRouter>
-      <Suspense fallback={<p className="p-6 text-muted-foreground">Loading...</p>}>
-        <Routes>
-          <Route path="/" element={<PlayScreen />} />
-          <Route path="/lab" element={<LabScreen />} />
-          <Route path="/settings" element={<SettingsScreen />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <PrefsProvider>
+      <Motion>
+        <TooltipProvider>
+          <AnnouncerProvider>
+            <ToastProvider>
+              <ShellProvider>
+                <SimulationProvider>
+                  <GameProvider>
+                    <BrowserRouter>
+                      <AppShell>
+                        <Routes>
+                          <Route
+                            path="/"
+                            element={
+                              <ErrorBoundary name="Play">
+                                <PlayScreen />
+                              </ErrorBoundary>
+                            }
+                          />
+                          <Route
+                            path="/lab"
+                            element={
+                              <ErrorBoundary name="Lab">
+                                <Suspense fallback={<LabFallback />}>
+                                  <LabScreen />
+                                </Suspense>
+                              </ErrorBoundary>
+                            }
+                          />
+                          <Route path="*" element={<Navigate to="/" replace />} />
+                        </Routes>
+                      </AppShell>
+                    </BrowserRouter>
+                  </GameProvider>
+                </SimulationProvider>
+              </ShellProvider>
+            </ToastProvider>
+          </AnnouncerProvider>
+        </TooltipProvider>
+      </Motion>
+    </PrefsProvider>
   )
 }

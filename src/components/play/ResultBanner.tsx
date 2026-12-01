@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { CircleCheck, CircleMinus, CircleSlash, Equal, Flag, Sparkles } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { HandOutcome } from '@/types'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -85,15 +85,12 @@ export function BannerZone() {
 }
 
 function ResetButton({ onReset }: { onReset: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!document.querySelector('[role="dialog"]')) ref.current?.focus()
+  }, [])
   return (
-    <Button
-      variant="primary"
-      size="md"
-      ref={(el) => {
-        if (el && !document.querySelector('[role="dialog"]')) el.focus()
-      }}
-      onClick={onReset}
-    >
+    <Button variant="primary" size="md" ref={ref} onClick={onReset} data-testid="reset-bankroll">
       Reset bankroll to 1,000
     </Button>
   )
