@@ -3,6 +3,7 @@ import { ExternalLink, GitBranch, GitCompare, RefreshCw, Rocket } from 'lucide-r
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { safeHref } from '@/ui/team/markdown'
 import type { BranchInfo } from '@/ui/team/types'
 
 export interface BranchesState {
@@ -54,6 +55,8 @@ function PublishDialog({
 }
 
 function BranchCard({ b, onPublish, highlight }: { b: BranchInfo; onPublish: () => void; highlight: boolean }) {
+  const preview = safeHref(b.previewUrl ?? '')
+  const diff = safeHref(b.compareUrl ?? '')
   return (
     <li className={cn('flex flex-col gap-2 rounded-md border p-3', highlight ? 'border-accent' : 'border-border-subtle')}>
       <p className="flex min-w-0 items-center gap-2">
@@ -67,18 +70,24 @@ function BranchCard({ b, onPublish, highlight }: { b: BranchInfo; onPublish: () 
         {highlight && <span className="font-semibold text-fg"> · this conversation</span>}
       </p>
       <div className="flex flex-wrap gap-1.5">
-        <Button asChild variant="glass" size="sm">
-          <a href={b.previewUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink aria-hidden className="size-4" />
-            View preview<span className="sr-only"> of {b.name} (opens in a new tab)</span>
-          </a>
-        </Button>
-        <Button asChild variant="glass" size="sm">
-          <a href={b.compareUrl} target="_blank" rel="noopener noreferrer">
-            <GitCompare aria-hidden className="size-4" />
-            View diff<span className="sr-only"> of {b.name} (opens in a new tab)</span>
-          </a>
-        </Button>
+        {preview ? (
+          <Button asChild variant="glass" size="sm">
+            <a href={preview} target="_blank" rel="noopener noreferrer">
+              <ExternalLink aria-hidden className="size-4" />
+              View preview<span className="sr-only"> of {b.name} (opens in a new tab)</span>
+            </a>
+          </Button>
+        ) : (
+          <span className="inline-flex h-9 items-center px-2 text-footnote text-fg-muted">No preview (branch deploys off)</span>
+        )}
+        {diff && (
+          <Button asChild variant="glass" size="sm">
+            <a href={diff} target="_blank" rel="noopener noreferrer">
+              <GitCompare aria-hidden className="size-4" />
+              View diff<span className="sr-only"> of {b.name} (opens in a new tab)</span>
+            </a>
+          </Button>
+        )}
         <Button variant="primary" size="sm" onClick={onPublish} aria-label={`Publish ${b.name} to the live site`}>
           <Rocket aria-hidden className="size-4" />
           Publish to live site

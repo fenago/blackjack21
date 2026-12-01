@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, type Preferences } from '@/types'
+import { DEFAULT_PREFERENCES, PLAY_DEFAULT_PRESET_ID, type Preferences } from '@/types'
 
 /**
  * UI-only extension of Kai's `Preferences`. IA's Settings sheet offers a three-way
@@ -21,6 +21,7 @@ export interface UiPreferences extends Preferences {
 
 export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   ...DEFAULT_PREFERENCES,
+  rulesPresetId: PLAY_DEFAULT_PRESET_ID, // Play table default: late surrender (Dr. Lee 2026-12-01)
   motion: 'system',
   coachPanelOpen: false,
   transparency: 'system',

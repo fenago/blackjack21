@@ -3,7 +3,7 @@ import { affordableActions, createRound, HiLoCounter, isDecisionPending, step, v
 import { createShoe } from '@/shoe'
 import { actionLabel, coachAdvice, type CoachAdvice } from '@/strategies'
 import {
-  DEFAULT_SEED, PLAY_LIMITS, PLAY_STARTING_BANKROLL, RULES_PRESETS,
+  DEFAULT_PRESET_ID, DEFAULT_RULES, DEFAULT_SEED, PLAY_DEFAULT_PRESET_ID, PLAY_DEFAULT_RULES, PLAY_LIMITS, PLAY_STARTING_BANKROLL, RULES_PRESETS,
   type Action, type CountSnapshot, type PlayUrlParams, type RoundState, type RulesConfig, type ShoeKind, type ShoeNotice, type ShoeProvider,
 } from '@/types'
 import { duration, stagger } from '@/ui/motion'
@@ -124,10 +124,13 @@ export function GameProvider({ children, search }: { children: ReactNode; search
   const { announce } = useAnnouncer()
   const { toast } = useToasts()
   const reduced = useReducedMotion()
-  // Play rules: chosen preset, with surrender from the "Late surrender" switch (Dr. Lee 2026-12-01, default on).
-  // TODO(Dex): base on PLAY_DEFAULT_RULES once it lands in src/types; the override stays the switch's job.
+  // Play rules: the "Late surrender" switch (Dr. Lee 2026-12-01, default on) picks Dex's Play default
+  // (PLAY_DEFAULT_RULES, late surrender) or the surrender-off default; other presets get surrender overridden.
+  // Saved prefs without `lateSurrender` get the default (on), so existing players end up with surrender on.
   const rules = useMemo(() => {
-    const base = (RULES_PRESETS.find((p) => p.id === prefs.rulesPresetId) ?? RULES_PRESETS[0]).rules
+    const id = prefs.rulesPresetId
+    if (id === PLAY_DEFAULT_PRESET_ID || id === DEFAULT_PRESET_ID) return prefs.lateSurrender ? PLAY_DEFAULT_RULES : DEFAULT_RULES
+    const base = (RULES_PRESETS.find((p) => p.id === id) ?? RULES_PRESETS[0]).rules
     const surrender: RulesConfig['surrender'] = prefs.lateSurrender ? 'late' : 'none'
     return base.surrender === surrender ? base : { ...base, surrender }
   }, [prefs.rulesPresetId, prefs.lateSurrender])

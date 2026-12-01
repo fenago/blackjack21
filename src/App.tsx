@@ -15,6 +15,8 @@ import PlayScreen from '@/ui/screens/PlayScreen'
 
 // Strategy Lab is lazy-loaded (charts). The worker itself lives at app level (SimulationProvider).
 const LabScreen = lazy(() => import('@/ui/screens/LabScreen'))
+// Team console: lazy so it never grows the Play bundle.
+const TeamScreen = lazy(() => import('@/ui/screens/TeamScreen'))
 
 function Motion({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion()
@@ -57,6 +59,16 @@ export default function App() {
                               <ErrorBoundary name="Lab">
                                 <Suspense fallback={<LabFallback />}>
                                   <LabScreen />
+                                </Suspense>
+                              </ErrorBoundary>
+                            }
+                          />
+                          <Route
+                            path="/team"
+                            element={
+                              <ErrorBoundary name="Team">
+                                <Suspense fallback={<LabFallback />}>
+                                  <TeamScreen />
                                 </Suspense>
                               </ErrorBoundary>
                             }

@@ -1,4 +1,4 @@
-import { CircleCheck, FlaskConical, Moon, Settings, Spade, Sun } from 'lucide-react'
+import { CircleCheck, FlaskConical, Moon, Settings, Spade, Sun, Users } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -80,6 +80,11 @@ export function NavBar() {
                 <LabBadge />
               </NavLink>
             </li>
+            <li>
+              <NavLink to="/team" className={linkClass}>
+                Team
+              </NavLink>
+            </li>
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-1">
@@ -138,6 +143,12 @@ export function TabBar() {
               <LabBadge compact />
             </span>
             Lab
+          </NavLink>
+        </li>
+        <li className="flex flex-1">
+          <NavLink to="/team" className={tab}>
+            <Users aria-hidden className="size-6" />
+            Team
           </NavLink>
         </li>
       </ul>

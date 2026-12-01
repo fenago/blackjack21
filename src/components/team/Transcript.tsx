@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 import { useReducedMotion } from '@/ui/hooks/useReducedMotion'
 import { variants } from '@/ui/motion'
 import { activityLabel, type ActivityRow, type TranscriptItem } from '@/ui/team/grouping'
-import { Markdown } from '@/ui/team/markdown'
 import type { ConfirmDecision } from '@/ui/team/types'
+import { Markdown } from './Markdown'
 import { PersonaDot } from './PersonaDot'
 
 export type PendingMessage = { id: string; text: string }
@@ -151,8 +151,9 @@ export function Transcript({
   const v = reduced ? variants.fadeReduced : variants.listItem
   const scroller = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
-  const initialCount = useRef<number | null>(null)
-  if (loaded && initialCount.current === null) initialCount.current = items.length
+  // Items present at first load don't animate; later ones do. (Derived-state-in-render pattern.)
+  const [initialCount, setInitialCount] = useState<number | null>(null)
+  if (loaded && initialCount === null) setInitialCount(items.length)
 
   const total = items.length + pending.length
   useEffect(() => {
@@ -177,7 +178,7 @@ export function Transcript({
       ) : (
         <ol className="flex flex-col gap-4" aria-label="Conversation">
           {items.map((item, i) => {
-            const animate = initialCount.current !== null && i >= initialCount.current
+            const animate = initialCount !== null && i >= initialCount
             return (
               <motion.li key={item.id} variants={v} custom={0} initial={animate ? 'hidden' : false} animate="shown" className="flex flex-col">
                 {item.type === 'message' &&
