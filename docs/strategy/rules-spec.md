@@ -16,7 +16,7 @@ Terms: "must" = required behaviour that Vera tests. Units: 1 unit = the initial 
 | `dealerHitsSoft17` | bool | false | false = S17 (dealer stands on all 17s), true = H17 |
 | `doubleAfterSplit` | bool | true | DAS |
 | `doubleOn` | 'any' \| '9-11' \| '10-11' | 'any' | Hard totals allowed for doubling on the first two cards ('any' also allows soft doubles) |
-| `surrender` | 'none' \| 'late' | 'none' | Late surrender = after the dealer peek, first two cards only, not after a split |
+| `surrender` | 'none' \| 'late' | 'none' (Lab); **'late' on the Play table** | Late surrender = after the dealer peek, first two cards only, not after a hit or split (section 5a) |
 | `blackjackPays` | 1.5 \| 1.2 | 1.5 | 3:2 or 6:5 |
 | `maxSplitHands` | 2-4 | 4 | Total hands a player may hold after resplits |
 | `resplitAces` | bool | false | RSA |
@@ -33,6 +33,13 @@ Draft-only policy flags (not RulesConfig fields): insurance and even money are *
 | `6d-s17-das-32` (default) | none | multi-deck-s17-das |
 | `6d-h17-das-32` | `dealerHitsSoft17: true` | multi-deck-h17-das |
 | `6d-s17-das-65` | `blackjackPays: 1.2` | multi-deck-s17-das |
+| `6d-s17-das-ls-32` | `surrender: 'late'` | multi-deck-s17-das (Rh/Rs/Rp cells active) |
+
+**Lab default stays `6d-s17-das-32` (no surrender).** The RulesConfig default `surrender: 'none'` is unchanged.
+
+### Play table default (decision D2, Dr. Lee, 2026-12-01)
+
+The Play table defaults to the default rules **plus late surrender** (`surrender: 'late'`, i.e. the same rules as `6d-s17-das-ls-32`), with a Settings toggle to turn surrender off. Toggle off = `6d-s17-das-32`. The toggle takes effect from the next round, never mid-round. The coach uses the same S17 chart either way; with surrender off the R cells collapse (Rh -> H, Rs -> S, Rp -> P).
 
 Note for UI copy: real 6:5 tables are often H17 as well; our 6:5 preset changes only the payout so the Lab isolates its cost.
 
@@ -61,7 +68,7 @@ Note for UI copy: real 6:5 tables are often H17 as well; our 6:5 preset changes 
    - Otherwise play continues; the hole card stays hidden (and uncounted) until the dealer's turn.
    - Upcard 2-9: no peek; the dealer cannot have blackjack.
 5. **Player blackjack** vs no dealer blackjack: paid `blackjackPays x bet` immediately (+1.5 or +1.2). Round ends for the player; the dealer does not draw (hole card is revealed and counted).
-6. **Late surrender** (only if `surrender: 'late'`; off in all draft presets): available on the first two cards of the unsplit hand, after the peek. Result -0.5.
+6. **Late surrender** (only if `surrender: 'late'`; on by default in Play, in the Lab only in `6d-s17-das-ls-32`): offered after the peek, on the first two cards of the unsplit hand, before any other action. Result -0.5. Full rules in section 5a.
 7. **Player actions**, hand by hand from left to right (section 5). Legal actions per hand: Hit, Stand, Double, Split, (Surrender as above).
 8. **Dealer turn.** Reveal the hole card. If at least one player hand is still live (not busted, not surrendered), the dealer draws until total >= 17, standing on soft 17 under S17 and hitting soft 17 under H17. If no live hand remains, the dealer does not draw (same behaviour in Play and Lab, so card consumption is identical in both).
 9. **Settle** each hand (section 7), move all cards to the discard tray, then run the cut-card check (section 3).
@@ -79,7 +86,16 @@ Note for UI copy: real 6:5 tables are often H17 as well; our 6:5 preset changes 
   - **Split aces:** each ace receives exactly one card and the hand ends (no hit, no double, no resplit with the defaults `hitSplitAces: false`, `resplitAces: false`). Ace + ace after a split = soft 12, stands.
   - **21 after a split is not a blackjack**: A + 10-value on a split hand is a plain 21 and pays 1:1. It still beats a dealer 18-20 and pushes a dealer multi-card 21.
   - DAS false: no doubling on any hand created by splitting.
-- **Surrender:** never after hitting, after splitting, or once the dealer has shown blackjack.
+- **Surrender:** see section 5a.
+
+## 5a. Late surrender (`surrender: 'late'`)
+
+- **When:** only after the dealer peek (upcard A or 10-value) has found no blackjack, or with upcard 2-9 (no peek needed). It is never offered against a dealer natural: that round has already ended at step 4, and the player loses the initial bet (-1), not half.
+- **Which hand:** only the original hand, on its **first two cards**, as the hand's first action. Not after a hit, not after a double, and not on any hand created by a split (split hands are never first-two-card original hands).
+- **Not on a player natural:** a player blackjack is settled at step 5 before surrender is offered.
+- **Result:** the player forfeits half the initial bet: net **-0.5** units; the hand is over and counts as "surrendered" (not live) for the dealer-draw rule in step 8. Surrender is final; it cannot be combined with insurance (not offered) or any other action.
+- **Strategy:** chart cells Rh/Rs/Rp. S17 chart: surrender hard 16 vs 9, 10, A and hard 15 vs 10. 8,8 is never surrendered under S17 (the pairs table is consulted first and says P). Edge case: if a split is not allowed (bankroll cannot cover the extra stake), 8,8 is played as hard 16 and Rh applies, which is correct (still the first two cards of the unsplit hand).
+- **UI:** the Surrender button is enabled only while the conditions above hold (engine `legalActions`), hidden when `surrender: 'none'`.
 
 ## 6. Insurance policy (ruling for the draft)
 
@@ -122,7 +138,8 @@ Round result = sum over the round's hands. Amount wagered in the round = initial
 - `maxSplitHands` caps total hands; once reached, a new pair is played as a hard total (A,A as soft 12).
 - DAS false means no doubling on any hand created by splitting.
 - Without peek (European no-hole-card), the player loses doubled/split stakes to a dealer blackjack: out of scope; keep `dealerPeeks: true`.
-- Surrender is unavailable after hitting, after splitting, or once the dealer has blackjack.
+- Surrender is unavailable after hitting, after doubling, after splitting, on a player natural, or once the dealer has blackjack (dealer natural: -1, never -0.5). Surrendered hand = -0.5 exactly.
+- Play table starts with `surrender: 'late'`; the Lab default preset has `surrender: 'none'`.
 - Reshuffle happens **between rounds only**, when the cut card has been reached; never mid-round.
 - Soft hand: contains an ace counted as 11 without busting. Dealer "soft 17" = A+6, A+2+4, A+A+5, etc.; H17 dealer hits it, S17 dealer stands.
 - Dealer blackjack with peek costs only the initial bet; player blackjack vs dealer blackjack pushes.
@@ -136,6 +153,6 @@ Side bets, European no-hole-card (ENHC), early surrender, double-for-less, Charl
 
 ## Sources
 
-- Rule semantics: `.claude/skills/blackjack-rules` (project canon), Wizard of Odds "Blackjack: Rules, Strategy & Odds" (wizardofodds.com/games/blackjack/).
+- Rule semantics: `.claude/skills/blackjack-rules` (project canon; late surrender = after peek, first two cards, not after split), Wizard of Odds "Blackjack: Rules, Strategy & Odds" (wizardofodds.com/games/blackjack/).
 - Charts: Wizard of Odds "4-Deck to 8-Deck Blackjack Strategy" and its H17 modifications, as verified in `.claude/skills/basic-strategy-tables`.
 - Insurance cost (~7.4% of the insurance bet off the top, 6 decks): standard combinatorial result, 96 ten-values in 311 unseen cards: EV = 2 x 96/311 - 215/311 = -0.0740 per unit insured (computed here; not a quoted figure).

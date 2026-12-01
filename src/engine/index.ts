@@ -5,7 +5,7 @@
 export { handValue, isNatural, isBust, pairRank, rankOf, rankOfCode, pointsOfCode } from './hand'
 export {
   validateRules, dealerShouldHit, canDoubleValue, naturalPayout, payout, chartIdFor, cutCardAt,
-  chartApproximate, DEFAULT_RULES, RULES_PRESETS, DEFAULT_PRESET_ID,
+  chartApproximate, DEFAULT_RULES, RULES_PRESETS, DEFAULT_PRESET_ID, PLAY_DEFAULT_RULES, PLAY_DEFAULT_PRESET_ID,
 } from './rules'
 export {
   createRound, step, decisionContext, handLegalActions, affordableActions, isDecisionPending,

@@ -93,7 +93,7 @@ export function ActionBar() {
           )}
         </div>
       ) : (
-        <div className={cn('grid gap-2', shown.length === 5 ? 'grid-cols-5' : 'grid-cols-4')} role="group" aria-label="Actions">
+        <div className={cn('grid gap-2', shown.length === 5 ? 'grid-cols-5 gap-1.5 md:grid-cols-[repeat(5,minmax(88px,auto))] md:gap-2' : 'grid-cols-4')} role="group" aria-label="Actions">
           {shown.map(({ action, label, key, Icon }) => {
             const reason = disabledReason(action, g)
             const enabled = reason === null
@@ -103,7 +103,14 @@ export function ActionBar() {
             const reasonId = `reason-${action}`
             return (
               <Tooltip key={action}>
-                <TooltipTrigger asChild>
+                <TooltipTrigger
+                  asChild
+                  // Programmatic focus (AC-PLAY-03) must not pop the shortcut tooltip: open on hover or
+                  // keyboard :focus-visible only. Radix skips its open handler when the event is default-prevented.
+                  onFocus={(e) => {
+                    if (!e.currentTarget.matches(':focus-visible')) e.preventDefault()
+                  }}
+                >
                   <Button
                     variant="glass"
                     size="lg"
@@ -112,7 +119,7 @@ export function ActionBar() {
                     aria-disabled={!enabled}
                     aria-keyshortcuts={key}
                     aria-describedby={reason ? reasonId : isBest ? 'coach-best' : undefined}
-                    className={cn('relative h-14 min-w-0 flex-col gap-0.5 px-1 text-footnote md:h-12 md:flex-row md:gap-2 md:px-3 md:text-headline', !enabled && '[&>*]:opacity-45')}
+                    className={cn('relative h-14 min-w-0 flex-col gap-0.5 px-1 text-footnote md:h-12 md:flex-row md:gap-2 md:px-3 md:text-headline', !enabled && '[&>*]:opacity-45', shown.length === 5 && 'max-md:px-0 max-md:tracking-tight')}
                     onClick={() => enabled && act(action)}
                   >
                     <Icon aria-hidden className="size-5" strokeWidth={1.75} />
@@ -120,7 +127,8 @@ export function ActionBar() {
                       {label}
                       <span className="sr-only">{sub}</span>
                     </span>
-                    <kbd className="kbd hidden lg:inline-grid" aria-hidden>
+                    {/* 5 buttons + kbd would wrap the controls row at 1280 and cost table height; the shortcut stays in the tooltip. */}
+                    <kbd className={cn('kbd hidden', shown.length === 5 ? '2xl:inline-grid' : 'lg:inline-grid')} aria-hidden>
                       {key}
                     </kbd>
                     {isBest && (

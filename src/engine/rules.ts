@@ -4,7 +4,7 @@
  */
 import type { HandOutcome, HandValue, RulesConfig } from '@/types'
 
-export { DEFAULT_RULES, RULES_PRESETS, DEFAULT_PRESET_ID } from '@/types'
+export { DEFAULT_RULES, RULES_PRESETS, DEFAULT_PRESET_ID, PLAY_DEFAULT_RULES, PLAY_DEFAULT_PRESET_ID } from '@/types'
 
 const VALID_DECKS = [1, 2, 4, 6, 8]
 

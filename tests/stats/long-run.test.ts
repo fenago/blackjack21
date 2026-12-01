@@ -6,7 +6,7 @@
  * Prints one line per graded benchmark (docs/strategy/benchmarks.md section 6).
  */
 import type { LastResult, RulesConfig, SimConfig } from '@/types'
-import { DEFAULT_LIMITS, DEFAULT_RULES } from '@/types'
+import { DEFAULT_LIMITS, DEFAULT_RULES, PLAY_DEFAULT_RULES } from '@/types'
 import { playRound, runSimulation } from '@/sim/runner'
 import { LocalShoe } from '@/shoe'
 import { getStrategy } from '@/strategies'
@@ -79,6 +79,18 @@ describe.runIf(LONG)(`long run (${N.toLocaleString('en-US')} rounds per strategy
     out(b.line)
     expect(a.pass, a.line).toBe(true)
     expect(b.pass, b.line).toBe(true)
+  }, 1_200_000)
+
+  it('late-surrender preset (6d-s17-das-ls-32): basic-flat', () => {
+    // Ungraded until Vance publishes the LS benchmark in benchmarks.md (expected ~0.33-0.36%).
+    const p = runSimulation(cfg(PLAY_DEFAULT_RULES, ['basic-flat'], N, 24), { now }).perStrategy[0]
+    const pc = (x: number) => `${(x * 100).toFixed(3)}%`
+    const half = (1.96 * p.sd) / Math.sqrt(p.hands)
+    out(`basic-flat 6d S17 DAS LS 3:2 (seed 24): HE ${pc(p.houseEdge)} +/- ${pc(half)} (95% CI), SD ${p.sd.toFixed(4)}, ` +
+      `surrender rate ${pc(p.outcomes.surrenders / p.hands)}, n ${p.hands.toLocaleString('en-US')}`)
+    expect(p.outcomes.surrenders).toBeGreaterThan(0)
+    expect(p.houseEdge).toBeGreaterThan(0.002)
+    expect(p.houseEdge).toBeLessThan(0.005)
   }, 1_200_000)
 })
 

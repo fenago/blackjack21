@@ -211,7 +211,9 @@ function settle(state: RoundState): RoundState {
   const hands = state.hands.map((h): HandState => {
     let outcome: HandOutcome
     let hn: number
-    if (h.status === 'surrendered') { outcome = 'surrender'; hn = -h.bet / 2 }
+    // Late surrender never refunds half vs a natural. With the peek this is unreachable (the round
+    // ends at the deal); it only guards dealerPeeks: false, which rules-spec 10 keeps out of scope.
+    if (h.status === 'surrendered' && !dealer.isBlackjack) { outcome = 'surrender'; hn = -h.bet / 2 }
     else if (dealer.isBlackjack) {
       if (h.isBlackjack) { outcome = 'push'; hn = 0 } else { outcome = 'loss'; hn = -h.bet }
     } else if (h.isBlackjack) { outcome = 'blackjack'; hn = naturalPayout(h.bet, r) }

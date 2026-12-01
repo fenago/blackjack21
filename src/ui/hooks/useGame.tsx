@@ -3,8 +3,8 @@ import { affordableActions, createRound, HiLoCounter, isDecisionPending, step, v
 import { createShoe } from '@/shoe'
 import { actionLabel, coachAdvice, type CoachAdvice } from '@/strategies'
 import {
-  DEFAULT_SEED, PLAY_LIMITS, PLAY_STARTING_BANKROLL, RULES_PRESETS,
-  type Action, type CountSnapshot, type PlayUrlParams, type RoundState, type ShoeKind, type ShoeNotice, type ShoeProvider,
+  DEFAULT_PRESET_ID, DEFAULT_RULES, DEFAULT_SEED, PLAY_DEFAULT_PRESET_ID, PLAY_DEFAULT_RULES, PLAY_LIMITS, PLAY_STARTING_BANKROLL, RULES_PRESETS,
+  type Action, type CountSnapshot, type PlayUrlParams, type RoundState, type RulesConfig, type ShoeKind, type ShoeNotice, type ShoeProvider,
 } from '@/types'
 import { duration, stagger } from '@/ui/motion'
 import { cardName, listCards, totalLabel } from '@/ui/lib/cards'
@@ -98,7 +98,7 @@ function resultSentence(state: RoundState, bankrollAfter: number): string {
       case 'win': return `You win ${fmtInt(net)}.`
       case 'push': return `Push. Your ${fmtInt(h.bet)} is returned.`
       case 'bust': return `You bust with ${h.total}. You lose ${fmtInt(-net)}.`
-      case 'surrender': return `Surrendered. You lose ${fmtInt(-net)}.`
+      case 'surrender': return `Surrendered: half your bet returned. You lose ${fmtInt(-net)}.`
       default: return `Dealer wins. You lose ${fmtInt(-net)}.`
     }
   }
@@ -124,10 +124,16 @@ export function GameProvider({ children, search }: { children: ReactNode; search
   const { announce } = useAnnouncer()
   const { toast } = useToasts()
   const reduced = useReducedMotion()
-  const rules = useMemo(
-    () => (RULES_PRESETS.find((p) => p.id === prefs.rulesPresetId) ?? RULES_PRESETS[0]).rules,
-    [prefs.rulesPresetId],
-  )
+  // Play rules: the "Late surrender" switch (Dr. Lee 2026-12-01, default on) picks Dex's Play default
+  // (PLAY_DEFAULT_RULES, late surrender) or the surrender-off default; other presets get surrender overridden.
+  // Saved prefs without `lateSurrender` get the default (on), so existing players end up with surrender on.
+  const rules = useMemo(() => {
+    const id = prefs.rulesPresetId
+    if (id === PLAY_DEFAULT_PRESET_ID || id === DEFAULT_PRESET_ID) return prefs.lateSurrender ? PLAY_DEFAULT_RULES : DEFAULT_RULES
+    const base = (RULES_PRESETS.find((p) => p.id === id) ?? RULES_PRESETS[0]).rules
+    const surrender: RulesConfig['surrender'] = prefs.lateSurrender ? 'late' : 'none'
+    return base.surrender === surrender ? base : { ...base, surrender }
+  }, [prefs.rulesPresetId, prefs.lateSurrender])
   const params = useMemo(() => parsePlayUrl(search ?? window.location.search), [search])
 
   const [round, setRoundState] = useState<RoundState>(() => createRound(rules))
@@ -355,6 +361,8 @@ export function GameProvider({ children, search }: { children: ReactNode; search
       setClearing(false)
       s = step(s, { type: 'next' })
     }
+    // Rule changes (e.g. the surrender switch) apply from the next hand only, never mid-hand.
+    if (s.rules !== rules) s = createRound(rules)
     s = step(s, { type: 'bet', amount: bet })
     setRoundNo((n) => n + 1)
     setRound(s)
@@ -363,7 +371,7 @@ export function GameProvider({ children, search }: { children: ReactNode; search
     lockForCards(4)
     if (s.phase === 'playerTurn' || s.phase === 'settled') announce(dealSentence(s))
     await finishIfSettled(s)
-  }, [advance, announce, bet, clearing, dealReason, fetching, finishIfSettled, lockForCards])
+  }, [advance, announce, bet, clearing, dealReason, fetching, finishIfSettled, lockForCards, rules])
 
   const busy = fetching || animating || clearing || revealing
   const actions = useMemo(

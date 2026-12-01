@@ -1,0 +1,159 @@
+{
+  "viewport": "laptop-1280x720",
+  "scenario": "deal-first-visit",
+  "seed": 1,
+  "screenshots": [
+    "docs/qa/reports/img/card-readability/after-fix/laptop-1280x720-deal-first-visit.png",
+    "docs/qa/reports/img/card-readability/after-fix/laptop-1280x720-deal-first-visit-closeup.png"
+  ],
+  "results": [
+    {
+      "id": "RC-00",
+      "check": "Deal button inside viewport and on top (pre-deal)",
+      "pass": true,
+      "detail": "[{\"label\":\"Deal Space\",\"rect\":{\"x\":599,\"y\":593,\"w\":254,\"h\":52},\"viewport\":{\"w\":1280,\"h\":720},\"inViewport\":true,\"onTop\":true,\"headerOverlap\":false,\"coveredBy\":\"\"}]"
+    },
+    {
+      "id": "RC-01",
+      "check": "Face-up card images loaded (naturalWidth > 0)",
+      "pass": true,
+      "detail": "KC:KC.png nw=226, JS:JS.png nw=226, 0D:0D.png nw=226"
+    },
+    {
+      "id": "RC-02",
+      "check": "Every card rendered >= 120px wide",
+      "pass": false,
+      "detail": "widths: KC=77, back=77, JS=77, 0D=77"
+    },
+    {
+      "id": "RC-03",
+      "check": "Overlapped cards: unobscured width >= 50% of card width",
+      "pass": true,
+      "detail": "Dealer/KC: 42px = 53%, player-hand/JS: 42px = 53%"
+    },
+    {
+      "id": "RC-04",
+      "check": "Corner index ink present on every face-up card (>= 3% of corner region)",
+      "pass": true,
+      "detail": "KC=34.2%, JS=35.8%, 0D=39.5%"
+    },
+    {
+      "id": "RC-05",
+      "check": "Dealer label fully in viewport, on top, not under header",
+      "pass": true,
+      "detail": "[{\"label\":\"Dealer · Shows 10\",\"rect\":{\"x\":409,\"y\":155,\"w\":119,\"h\":20},\"viewport\":{\"w\":1280,\"h\":720},\"inViewport\":true,\"onTop\":true,\"headerOverlap\":false,\"coveredBy\":\"\"}]"
+    },
+    {
+      "id": "RC-06",
+      "check": "Every action button fully in viewport and not covered",
+      "pass": true,
+      "detail": "4 buttons OK: Hit H, Stand S, Double (bet 20) D, Split P"
+    },
+    {
+      "id": "RC-07",
+      "check": "No card element intersects the header",
+      "pass": true,
+      "detail": "header={\"y\":0,\"h\":56}; offenders: none"
+    },
+    {
+      "id": "RC-08",
+      "check": "Surrender not rendered when rules disallow it",
+      "pass": true,
+      "detail": "surrender buttons rendered: 0"
+    }
+  ],
+  "cards": [
+    {
+      "code": "KC",
+      "label": "King of clubs",
+      "group": "Dealer",
+      "rect": {
+        "x": 303.9181213378906,
+        "y": 195.06321716308594,
+        "width": 79.30438232421875,
+        "height": 108.31105041503906
+      },
+      "cssWidth": 77,
+      "faceUp": true,
+      "img": {
+        "src": "KC.png",
+        "complete": true,
+        "naturalWidth": 226,
+        "w": 79.30438232421875
+      },
+      "overlapped": true,
+      "visibleW": 42.09375,
+      "visibleRatio": 0.5307871868657755,
+      "inViewport": true
+    },
+    {
+      "code": "back",
+      "label": "Face-down card",
+      "group": "Dealer",
+      "rect": {
+        "x": 346.0118713378906,
+        "y": 195.06321716308594,
+        "width": 79.30438232421875,
+        "height": 108.31105041503906
+      },
+      "cssWidth": 77,
+      "faceUp": false,
+      "img": {
+        "src": "5C.png",
+        "complete": true,
+        "naturalWidth": 226,
+        "w": 79.30438232421875
+      },
+      "overlapped": false,
+      "visibleW": 79.30438232421875,
+      "visibleRatio": 1,
+      "inViewport": true
+    },
+    {
+      "code": "JS",
+      "label": "Jack of spades",
+      "group": "player-hand",
+      "rect": {
+        "x": 312.2462463378906,
+        "y": 443.4069519042969,
+        "width": 79.30438232421875,
+        "height": 108.31106567382812
+      },
+      "cssWidth": 77,
+      "faceUp": true,
+      "img": {
+        "src": "JS.png",
+        "complete": true,
+        "naturalWidth": 226,
+        "w": 79.30438232421875
+      },
+      "overlapped": true,
+      "visibleW": 42.09375,
+      "visibleRatio": 0.5307871868657755,
+      "inViewport": true
+    },
+    {
+      "code": "0D",
+      "label": "10 of diamonds",
+      "group": "player-hand",
+      "rect": {
+        "x": 354.3399963378906,
+        "y": 443.4069519042969,
+        "width": 79.30438232421875,
+        "height": 108.31106567382812
+      },
+      "cssWidth": 77,
+      "faceUp": true,
+      "img": {
+        "src": "0D.png",
+        "complete": true,
+        "naturalWidth": 226,
+        "w": 79.30438232421875
+      },
+      "overlapped": false,
+      "visibleW": 79.30438232421875,
+      "visibleRatio": 1,
+      "inViewport": true
+    }
+  ]
+}

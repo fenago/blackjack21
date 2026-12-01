@@ -32,14 +32,13 @@ export default function PlayScreen() {
   })
 
   return (
-    <div className="bg-felt relative flex flex-1 flex-col overflow-hidden">
+    // overflow-clip, not overflow-hidden: hidden makes this a scroll container and breaks the sticky controls (QA F2).
+    <div className="bg-felt relative flex flex-1 flex-col overflow-clip">
       <TableAmbience paused={busy || round.phase === 'settled' || round.phase === 'dealerTurn'} />
       <h1 className="sr-only">Play blackjack</h1>
       <div className="relative z-10 mx-auto grid w-full max-w-[1544px] flex-1 gap-x-6 px-4 md:px-6 lg:grid-cols-[minmax(0,1fr)_var(--rail-w)]">
         {/* Fits the viewport below the sticky nav: the table flexes, the controls are always on screen. */}
         <div className="play-fit flex min-w-0 flex-col items-center gap-3 pt-3">
-          <IntroNotice />
-
           {/* Phone HUD row */}
           <div className="flex w-full items-center justify-between gap-3 md:hidden">
             <div className="glass-1 glass-flat flex items-center gap-2 rounded-full px-3 py-1.5">
@@ -69,6 +68,8 @@ export default function PlayScreen() {
             className="table-fit relative flex min-h-[340px] w-full max-w-[1120px] flex-1 flex-col items-center justify-center gap-2"
             data-hands={Math.max(1, round.hands.length)}
           >
+            {/* First-visit intro overlays the (still empty) dealer area: no table height, gone after the first deal. */}
+            <IntroNotice collapse={round.phase !== 'betting'} className="absolute inset-x-0 top-0 z-20 mx-auto" />
             {/* Inner block is as tall as the hands, so the shoe sits beside the dealer row, inside the table. */}
             <div className="relative flex w-full flex-col items-center gap-2">
               <ShoeObject className="absolute top-0 right-0" />

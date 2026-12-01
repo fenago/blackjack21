@@ -7,3 +7,4 @@
 - wizardofodds.com is blocked in the sandbox (DNS); figures confirmed via search only. Re-verify primary page when allowed.
 - Hi-Lo 1-8 benchmark is an ESTIMATE (Snyder +0.50% with indices is the closest source); replace with first reviewed 10M run.
 - Useful exact check: strategies with identical play decisions (hilo, martingale) on same seed => result_i = bet_i x flat result_i (invariant I-1).
+- 2026-12-01 D2 resolved (Dr. Lee): late surrender offered. Play default surrender='late' (toggle), Lab preset 6d-s17-das-ls-32 = 0.33% derived (0.40-0.07, delta 0.06). Lab default unchanged (no LS). Ruling: never-bust surrenders on chart R cells (collapse R first, then hard-12+ override); mimic never surrenders (invariant I-5).

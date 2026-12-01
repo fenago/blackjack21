@@ -53,7 +53,34 @@ export function CoachPanel() {
           Matched basic strategy on {tally.matched} of {tally.total} decisions.
         </p>
       )}
+      <SurrenderSwitch />
     </Section>
+  )
+}
+
+/** Table rule switch (Dr. Lee 2026-12-01). The engine picks the new rules up at the next deal, never mid-hand. */
+function SurrenderSwitch() {
+  const { prefs, setPref } = usePrefs()
+  const { round } = useGame()
+  const pending = round.rules.surrender !== (prefs.lateSurrender ? 'late' : 'none') && round.phase !== 'betting'
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex min-h-11 items-center gap-3">
+        <Switch
+          id="surrender-toggle"
+          checked={prefs.lateSurrender}
+          onCheckedChange={(v) => setPref('lateSurrender', v)}
+          aria-describedby="surrender-note"
+          data-testid="surrender-toggle"
+        />
+        <Label htmlFor="surrender-toggle" className="cursor-pointer text-body">
+          Late surrender
+        </Label>
+      </div>
+      <p id="surrender-note" className="text-footnote text-fg-muted">
+        {pending ? 'Takes effect from the next hand.' : 'Give up half your bet on your first two cards. Applies from the next hand.'}
+      </p>
+    </div>
   )
 }
 
