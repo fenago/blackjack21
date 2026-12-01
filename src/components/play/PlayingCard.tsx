@@ -22,19 +22,24 @@ function TextCard({ card }: { card: Card }) {
   )
 }
 
+/**
+ * Card face. The API PNG (226x314) is a full face with rank + suit in the corners; the API SVGs draw
+ * small art with no edge corner index, so they are not used. Falls back to TextCard if the PNG fails.
+ */
 function Face({ card }: { card: Card }) {
   const [failed, setFailed] = useState(false)
-  return failed ? (
+  const src = card.image || card.images?.png
+  return failed || !src ? (
     <TextCard card={card} />
   ) : (
     <img
-      src={card.images?.svg ?? card.image}
+      src={src}
       width={226}
       height={314}
       alt=""
       decoding="async"
       draggable={false}
-      className="block h-full w-full object-contain"
+      className="block h-full w-full object-cover"
       onError={() => setFailed(true)}
     />
   )
