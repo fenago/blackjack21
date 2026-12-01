@@ -1,6 +1,6 @@
 ---
 name: third-party-license-check
-description: Checks and records the license, source, author, dependencies and modifications of every third-party UI asset used in Blackjack21 (21st.dev and React Bits components, icon sets, fonts, sounds, card images) and maintains docs/ui/component-manifest.md and docs/ui/licenses.md. Use before adding any copied or installed component, asset or font, when auditing licenses, or when preparing a release or public demo.
+description: Checks and records the license, source, author, dependencies and modifications of every third-party UI asset used in Blackjack21 (21st.dev and React Bits components, icon sets, fonts, sounds, card images) and maintains docs/ui/component-manifest.md and docs/ui/licenses.md. Use when adding any copied or installed component, asset or font (always before it ships), when auditing licenses, or when preparing a release or public demo.
 ---
 
 # Third-party license check (Lumen)

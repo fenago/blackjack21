@@ -8,3 +8,5 @@ Maintained by Quill (meta-agent). Record every change to agents or skills: what 
 - Orchestrator (Ace) set as the main session agent in `.claude/settings.json`, allowed to delegate to all 10 specialists.
 - Per-agent knowledge folders in `knowledge/`, plus `knowledge/_shared/`.
 - Added `scripts/validate_team.py` to check the wiring.
+- Verified: `scripts/validate_team.py` passes (11 agents, 97 skills), `claude plugin validate .claude/agents` passes, and a live run of Ace delegating to Vance answered correctly from the preloaded skills.
+- Strategy charts (4–8 decks, S17 DAS and H17 DAS) checked against Wizard of Odds and validated with `.claude/skills/basic-strategy-tables/validate_chart.py`.
