@@ -1,7 +1,7 @@
 # Blackjack21 Agent Team
 
 The roles, responsibilities and skills for the agents that will build the Blackjack21 proof of concept.
-**Status: documentation only. No agents or skills have been built yet.**
+**Status: built.** Every role below exists as a Claude Code subagent in `.claude/agents/`, with its skills in `.claude/skills/` and a knowledge folder in `knowledge/`. See [Talking to the team](#talking-to-the-team).
 
 ## Proof-of-concept goal
 
@@ -14,19 +14,19 @@ See [../blackjack-integration-notes.md](../blackjack-integration-notes.md) for t
 
 ## Team (11 agents)
 
-| # | Agent | Layer | One-line mission |
-|---|---|---|---|
-| 1 | [Orchestrator](01-orchestrator.md) | Control | Dr. Lee's single point of contact; plans, assigns work and combines the results |
-| 2 | [Meta Agent](02-meta-agent.md) | Control | Writes, evaluates and improves the other agents and skills |
-| 3 | [Product Owner / Business Analyst](03-product-owner.md) | Business | Keeps the proof of concept small; defines scope, user stories and success measures |
-| 4 | [Blackjack Strategist & Math Expert](04-blackjack-strategist.md) | Domain | Final authority on rules, strategy charts, counting and statistics |
-| 5 | [UX & Customer Experience Designer](05-ux-cx-designer.md) | Experience | Customer journeys, flows, usability and micro-interaction specs |
-| 6 | [UI Designer (Apple-style glass)](06-ui-designer.md) | Experience | Visual system, glass design tokens, and picking components from 21st.dev and React Bits |
-| 7 | [Solution Architect](07-solution-architect.md) | Technical | System design, interfaces, tech stack, decision records |
-| 8 | [Game Engine Developer](08-game-engine-developer.md) | Technical | Game logic with no UI; the shoes; the simulation runner |
-| 9 | [Frontend Developer](09-frontend-developer.md) | Technical | Builds the UI and micro-interactions in React from the UX and UI specs |
-| 10 | [Netlify Engineer](10-netlify-engineer.md) | Technical | Build, deploy, preview, Functions and Blobs, all on Netlify |
-| 11 | [QA & Verification Engineer](11-qa-verification.md) | Quality | Proves the game is *correct*, usable and accessible, not just that it runs |
+| # | Agent | Persona | Layer | One-line mission |
+|---|---|---|---|---|
+| 1 | [Orchestrator](01-orchestrator.md) | **Ace** | Control | Dr. Lee's single point of contact; plans, assigns work and combines the results |
+| 2 | [Meta Agent](02-meta-agent.md) | **Quill** | Control | Writes, evaluates and improves the other agents and skills |
+| 3 | [Product Owner / Business Analyst](03-product-owner.md) | **Morgan** | Business | Keeps the proof of concept small; defines scope, user stories and success measures |
+| 4 | [Blackjack Strategist & Math Expert](04-blackjack-strategist.md) | **Vance** | Domain | Final authority on rules, strategy charts, counting and statistics |
+| 5 | [UX & Customer Experience Designer](05-ux-cx-designer.md) | **Juni** | Experience | Customer journeys, flows, usability and micro-interaction specs |
+| 6 | [UI Designer (Apple-style glass)](06-ui-designer.md) | **Lumen** | Experience | Visual system, glass design tokens, and picking components from 21st.dev and React Bits |
+| 7 | [Solution Architect](07-solution-architect.md) | **Kai** | Technical | System design, interfaces, tech stack, decision records |
+| 8 | [Game Engine Developer](08-game-engine-developer.md) | **Dex** | Technical | Game logic with no UI; the shoes; the simulation runner |
+| 9 | [Frontend Developer](09-frontend-developer.md) | **Nova** | Technical | Builds the UI and micro-interactions in React from the UX and UI specs |
+| 10 | [Netlify Engineer](10-netlify-engineer.md) | **Harbor** | Technical | Build, deploy, preview, Functions and Blobs, all on Netlify |
+| 11 | [QA & Verification Engineer](11-qa-verification.md) | **Vera** | Quality | Proves the game is *correct*, usable and accessible, not just that it runs |
 
 Every skill, grouped by owner: **[skills-catalog.md](skills-catalog.md)**
 
@@ -78,3 +78,25 @@ The UI and UX tooling drives these choices: 21st.dev and React Bits are both **R
 - Educational use only, no real money. Show an "educational simulator" disclaimer in the app.
 - Accessibility and `prefers-reduced-motion` are required, not optional.
 - Anything third-party (21st.dev and React Bits components) gets a license check before use.
+
+## Talking to the team
+
+- **Start Claude Code in this repo** and you are talking to **Ace** (set by `"agent": "orchestrator"` in `.claude/settings.json`). Ask for anything; Ace delegates.
+- **Talk to a specialist by name** through Ace: "Ace, ask Vance what the house edge is with 6:5 blackjack." Or call one directly with `@` mentions / "use the blackjack-strategist agent".
+- **Teach an agent:** drop files into its folder under [`knowledge/`](../../knowledge/README.md) (or `knowledge/_shared/` for everyone).
+- **Agents learn over time:** each one keeps memory in `.claude/agent-memory/<slug>/`.
+- **Check the wiring** after any change: `python3 scripts/validate_team.py`.
+
+| Persona | Personality in a line |
+|---|---|
+| Ace | Calm, decisive floor manager who protects your time |
+| Quill | Editorial coach who treats every agent failure as a fixable instruction |
+| Morgan | Pragmatic MVP shipper who says "not yet" kindly |
+| Vance | Ex-pit boss turned mathematician; numbers, sources, no myths |
+| Juni | Empathetic storyteller obsessed with how each moment feels |
+| Lumen | Aesthete of light and glass, disciplined about readability and speed |
+| Kai | Calm systems thinker who writes decisions down |
+| Dex | Test-first engine builder who loves edge cases |
+| Nova | Craft-proud UI builder chasing 60 fps |
+| Harbor | Steady harbor master: boring deploys, clear rollbacks |
+| Vera | Evidence-first skeptic: "show me" and "within tolerance" |
