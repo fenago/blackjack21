@@ -21,7 +21,7 @@ Quick sanity: sum of Hi-Lo tags over one deck = 0; Omega II = 0; KO = +4 per dec
 
 - **Running count (RC):** sum of tags of every card seen (including dealer hole card when revealed and burn cards only if exposed).
 - **Decks remaining:** `cardsRemaining / 52`. The API returns `remaining` on every draw; LocalShoe exposes `remaining()`. Real players estimate to the nearest half deck — the simulator uses exact values unless `deckEstimation: 'half'` is set.
-- **True count (TC)** for balanced counts: `TC = RC / decksRemaining`. Indices use TC **floored toward −∞ is NOT standard** — use truncation toward zero by default (`Math.trunc`), and make it configurable (`'trunc' | 'floor' | 'round'`), because published index tables differ.
+- **True count (TC)** for balanced counts: `TC = RC / decksRemaining`. Published index tables use different rounding conventions, so make it configurable (`'trunc' | 'floor' | 'round'`) with default `'trunc'` (`Math.trunc`), and state the mode in every result.
 - **KO:** initial running count `IRC = 4 − 4 × decks` (6 decks → −20). Pivot = +4 (RC +4 ≈ TC +4 for any deck count). Bet on RC directly; no TC conversion. Insurance at RC ≥ +3 (6-deck, per BlackjackPilot).
 - **Omega II:** convert to TC like Hi-Lo; aces are neutral, so for betting optionally add an ace side count (expected aces = 4 per deck remaining).
 
