@@ -287,11 +287,11 @@ export function normalizeEvents(entries: RawEntry[], ctx: NormalizeContext): Tea
   return out
 }
 
-/** Events strictly after the cursor id. Unknown or missing cursor: everything. */
-export function sliceAfter(events: TeamEvent[], after: string | null | undefined, max = 400): TeamEvent[] {
-  if (!after) return events.slice(0, max)
+/** Events strictly after the cursor id. Missing or unknown cursor: the full history. */
+export function sliceAfter(events: TeamEvent[], after: string | null | undefined): TeamEvent[] {
+  if (!after) return events
   const idx = events.findIndex((e) => e.id === after)
-  return (idx < 0 ? events : events.slice(idx + 1)).slice(0, max)
+  return idx < 0 ? events : events.slice(idx + 1)
 }
 
 /** Session status for the console, from the session object and the latest idle event. */
@@ -302,7 +302,19 @@ export function deriveStatus(sessionStatus: string, primaryEvents: unknown[]): T
     const e = primaryEvents[i] as Loose
     if (e?.type === 'session.status_idle') {
       const reason = str((e.stop_reason as Loose | undefined)?.type)
-      if (reason === 'requires_action') return 'requires_action'
+      if (reason === 'requires_action') {
+        // Once every pending call has a user.tool_confirmation after this idle (even one
+        // still queued), the session is about to resume: report running, not requires_action.
+        const pending = (e.stop_reason as Loose).event_ids
+        const answered = new Set(
+          primaryEvents
+            .slice(i + 1)
+            .filter((x) => (x as Loose)?.type === 'user.tool_confirmation')
+            .map((x) => str((x as Loose).tool_use_id)),
+        )
+        if (Array.isArray(pending) && pending.length > 0 && pending.every((id) => answered.has(str(id)))) return 'running'
+        return 'requires_action'
+      }
       if (reason === 'budget_reached') return 'budget_reached'
       return 'idle'
     }

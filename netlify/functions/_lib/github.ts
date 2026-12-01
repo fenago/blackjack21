@@ -12,7 +12,8 @@ export interface BranchInfo {
   aheadBy: number
   behindBy: number
   compareUrl: string
-  previewUrl: string | null
+  /** "" when unavailable (no SITE_NAME). */
+  previewUrl: string
 }
 
 export class GitHubError extends Error {
@@ -41,8 +42,8 @@ function encBranch(name: string): string {
 }
 
 /** Netlify branch-deploy subdomain: https://<branch-slug>--<site-name>.netlify.app */
-export function previewUrlFor(branch: string, siteName?: string): string | null {
-  if (!siteName) return null
+export function previewUrlFor(branch: string, siteName?: string): string {
+  if (!siteName) return ''
   const slug = branch
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -141,7 +142,7 @@ export function createGitHubClient(token: string, repo: string, fetchFn: FetchFn
       if (res.status === 409) {
         throw new GitHubError(
           409,
-          `Merge conflict: ${branch} conflicts with main. Ask the agent to update the branch from main and resolve the conflicts, then publish again.`,
+          `Merge conflict: ask the agent to update ${branch} from main, then publish again.`,
         )
       }
       if (res.status === 404) throw new GitHubError(404, `Branch ${branch} (or main) not found`)

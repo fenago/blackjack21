@@ -162,10 +162,10 @@ describe('sliceAfter', () => {
     expect(sliceAfter(evs, 'b').map((e) => e.id)).toEqual(['c', 'd'])
     expect(sliceAfter(evs, 'd')).toEqual([])
   })
-  it('returns everything for no or unknown cursor, capped', () => {
+  it('returns the full history for no or unknown cursor', () => {
     expect(sliceAfter(evs, undefined)).toHaveLength(4)
     expect(sliceAfter(evs, 'zzz')).toHaveLength(4)
-    expect(sliceAfter(evs, undefined, 2)).toHaveLength(2)
+
   })
 })
 
@@ -179,5 +179,11 @@ describe('deriveStatus', () => {
     expect(deriveStatus('idle', [idle('end_turn'), idle('requires_action')])).toBe('requires_action')
     expect(deriveStatus('idle', [idle('budget_reached')])).toBe('budget_reached')
     expect(deriveStatus('idle', [])).toBe('idle')
+  })
+  it('leaves requires_action as soon as every pending call is answered', () => {
+    const ask = { type: 'session.status_idle', stop_reason: { type: 'requires_action', event_ids: ['t1', 't2'] } }
+    const conf = (id: string) => ({ type: 'user.tool_confirmation', tool_use_id: id, processed_at: null })
+    expect(deriveStatus('idle', [ask, conf('t1')])).toBe('requires_action')
+    expect(deriveStatus('idle', [ask, conf('t1'), conf('t2')])).toBe('running')
   })
 })

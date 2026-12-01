@@ -48,7 +48,7 @@ describe('previewUrlFor', () => {
     expect(previewUrlFor('agent/20261201-0905-ui-designer', 'blackjack21')).toBe(
       'https://agent-20261201-0905-ui-designer--blackjack21.netlify.app',
     )
-    expect(previewUrlFor('agent/x', undefined)).toBeNull()
+    expect(previewUrlFor('agent/x', undefined)).toBe('')
   })
 })
 

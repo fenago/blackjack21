@@ -2,7 +2,11 @@
 
 An educational blackjack strategy lab: play hands on a glass-styled table and simulate strategies (basic strategy, card counting, betting systems) to compare them. Built by an 11-agent Claude Code team and deployed on Netlify.
 
-## Talk to the team
+## Talk to the team from the web app
+
+The app's **Team** tab (`/team`) lets you chat with Ace or any specialist, and have them change the app. Changes land on `agent/*` branches with Netlify previews, and the **Publish** button puts them live. One-time setup: [docs/ops/team-console-setup.md](docs/ops/team-console-setup.md).
+
+## Talk to the team in Claude Code
 
 Open this repository in Claude Code. You'll be talking to **Ace**, the orchestrator, who delegates to the specialists:
 
