@@ -30,3 +30,11 @@ Maintained by Ace (orchestrator). Each item: question, options, recommendation. 
 
 ## D7. Coach behavior on mistakes (raised by Morgan)
 - **Recommendation:** Non-blocking: the action happens, then a flag shows the chart move. A "confirm before mistakes" mode is Later.
+
+## Draft defaults set by Ace (Dr. Lee can override any of these)
+- **Card back:** Deck of Cards API `back.png`. A branded card back is a later option.
+- **Aurora table ambience:** on by default in dark mode on capable devices, with a Settings toggle.
+- **Reduce transparency:** offered as a Settings toggle.
+- **Pop-ups:** one blurred pop-up at a time; toasts wait for the result banner.
+- **Stats:** house edge shown as a positive % (the house's advantage); EV per hand shown signed from the player's view.
+- **Surrender (D2):** no draft preset allows surrender, so the Surrender button stays hidden. A late-surrender preset can be added later.

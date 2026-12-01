@@ -1,81 +1,56 @@
 /*
- * Global styles. Tailwind CSS v4 (CSS-first config, @tailwindcss/vite plugin).
- * Token VALUES below are neutral placeholders: Lumen owns them (docs/ui/tokens.md) and Nova
- * replaces them. Token NAMES follow shadcn conventions so hand-built shadcn-style, 21st.dev and
- * React Bits components inherit the theme. Dark is the default (class="dark" on <html>).
+ * Global styles (Nova). Tailwind CSS v4 + Lumen's theme (src/ui/theme.css, docs/ui/tokens.md).
+ * Lumen owns token VALUES in theme.css; this file only maps them into Tailwind (tokens.md section 8)
+ * and adds a few app-level helpers that reuse those tokens. No hard-coded colours here.
+ * Theme: <html data-theme="dark|light"> (dark default), data-motion / data-transparency overrides.
  */
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './ui/theme.css';
 
-@custom-variant dark (&:is(.dark *));
-
-:root {
-  --radius: 0.75rem;
-
-  --background: oklch(0.98 0.005 160);
-  --foreground: oklch(0.2 0.02 160);
-  --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.45 0.1 160);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.94 0.01 160);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.94 0.01 160);
-  --muted-foreground: oklch(0.45 0.02 160);
-  --accent: oklch(0.94 0.01 160);
-  --accent-foreground: var(--foreground);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.88 0.01 160);
-  --input: oklch(0.88 0.01 160);
-  --ring: oklch(0.55 0.12 160);
-
-  /* Glass material (glassmorphism-implementation). Placeholders. */
-  --glass-bg: oklch(1 0 0 / 0.55);
-  --glass-edge: oklch(1 0 0 / 0.7);
-  --glass-blur: 16px;
-  --felt: oklch(0.55 0.09 160);
-
-  /* Chart series (data-viz-styling). Placeholders. */
-  --chart-1: oklch(0.6 0.15 250);
-  --chart-2: oklch(0.7 0.15 60);
-  --chart-3: oklch(0.6 0.13 160);
-  --chart-4: oklch(0.6 0.18 330);
-  --chart-5: oklch(0.55 0.02 260);
-}
-
-.dark {
-  --background: oklch(0.16 0.02 165);
-  --foreground: oklch(0.96 0.005 160);
-  --card: oklch(0.22 0.02 165);
-  --card-foreground: var(--foreground);
-  --popover: oklch(0.22 0.02 165);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.8 0.12 160);
-  --primary-foreground: oklch(0.18 0.02 165);
-  --secondary: oklch(0.28 0.02 165);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.28 0.02 165);
-  --muted-foreground: oklch(0.72 0.02 160);
-  --accent: oklch(0.3 0.03 165);
-  --accent-foreground: var(--foreground);
-  --destructive: oklch(0.7 0.19 22);
-  --border: oklch(1 0 0 / 0.12);
-  --input: oklch(1 0 0 / 0.16);
-  --ring: oklch(0.75 0.12 160);
-
-  --glass-bg: oklch(0.25 0.02 165 / 0.45);
-  --glass-edge: oklch(1 0 0 / 0.14);
-  --felt: oklch(0.32 0.07 160);
-}
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-stack);
+  --font-mono: var(--font-stack-mono);
 
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface-solid);
+  --color-surface-2: var(--surface-solid-2);
+  --color-fg: var(--text-primary);
+  --color-fg-muted: var(--text-secondary);
+  --color-fg-subtle: var(--text-tertiary);
+  --color-on-felt: var(--text-on-felt);
+  --color-on-felt-muted: var(--text-on-felt-secondary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-glass-border: var(--glass-border);
+  --color-glass-1: var(--glass-1-bg);
+  --color-focus: var(--focus-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-zero: var(--chart-zero);
+  --color-card-face: var(--card-face);
+  --color-suit-red: var(--suit-red);
+  --color-suit-black: var(--suit-black);
+
+  /* shadcn names (aliased in theme.css section 4) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -88,37 +63,74 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-glass: var(--glass-bg);
-  --color-glass-edge: var(--glass-edge);
-  --color-felt: var(--felt);
+  --shadow-glass: var(--elev-glass);
+  --shadow-button: var(--elev-button);
+  --shadow-card: var(--elev-card);
+  --shadow-chip: var(--elev-chip);
 
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --ease-standard: var(--motion-ease-standard);
+  --ease-enter: var(--motion-ease-enter);
+  --ease-exit: var(--motion-ease-exit);
+}
+
+@theme {
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --text-display: 3rem;      --text-display--line-height: 1.1;   --text-display--font-weight: 600;   --text-display--letter-spacing: -0.02em;
+  --text-title-1: 2rem;      --text-title-1--line-height: 1.2;   --text-title-1--font-weight: 600;   --text-title-1--letter-spacing: -0.02em;
+  --text-title-2: 1.5rem;    --text-title-2--line-height: 1.25;  --text-title-2--font-weight: 600;   --text-title-2--letter-spacing: -0.01em;
+  --text-headline: 1.125rem; --text-headline--line-height: 1.35; --text-headline--font-weight: 600;
+  --text-body: 1rem;         --text-body--line-height: 1.5;
+  --text-callout: 0.875rem;  --text-callout--line-height: 1.4;   --text-callout--font-weight: 500;
+  --text-footnote: 0.75rem;  --text-footnote--line-height: 1.4;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground antialiased;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  }
+  * { border-color: var(--border-subtle); }
+  body { background: var(--bg); color: var(--text-primary); }
+  /* Visible focus is defined in theme.css; make sure nothing in Tailwind preflight hides it. */
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 }
 
-/* Reduced transparency: solid surfaces instead of glass. */
-@media (prefers-reduced-transparency: reduce) {
-  :root, .dark {
-    --glass-blur: 0px;
+@layer components {
+  /* Chip 10 (decision D3 chips 5/10/25/100). theme.css has no --chip-10 yet; reuse the 500 colour
+     (500 is not a chip in D3). Lumen: please add a --chip-10 token. */
+  .chip-token[data-value="10"] { --chip-color: var(--chip-500); }
+
+  /* Keyboard hint inside buttons and the shortcuts sheet */
+  .kbd {
+    display: inline-grid; place-items: center;
+    min-width: 20px; height: 20px; padding: 0 4px;
+    border: 1px solid var(--border-subtle); border-radius: 6px;
+    font: var(--fw-footnote) var(--fs-footnote) / 1 var(--font-stack-mono);
+    color: var(--text-secondary);
+  }
+
+  /* Phone action bar / tab bar safe area */
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+  /* Playing-card text fallback (card-image-failed) */
+  .card-fallback {
+    position: absolute; inset: 0; border-radius: inherit;
+    background: var(--card-face);
+    display: grid; grid-template-rows: auto 1fr; padding: 6%;
+  }
+
+  /* Felt skeleton bar (app-loading) */
+  .skeleton { background: var(--border-subtle); border-radius: var(--radius-sm); }
+}
+
+/* Under reduced motion, CSS transitions collapse to opacity-friendly fast fades. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after {
+    scroll-behavior: auto !important;
   }
 }
