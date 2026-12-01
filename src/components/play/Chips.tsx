@@ -29,7 +29,7 @@ export function BetCircle() {
   const chips = chipsFor(amount)
   const shown = chips.slice(-5)
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex items-center gap-3">
       <div className="bet-circle relative" aria-hidden>
         {shown.map((v, i) => (
           <span

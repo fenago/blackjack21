@@ -35,8 +35,9 @@ export default function PlayScreen() {
     <div className="bg-felt relative flex flex-1 flex-col overflow-hidden">
       <TableAmbience paused={busy || round.phase === 'settled' || round.phase === 'dealerTurn'} />
       <h1 className="sr-only">Play blackjack</h1>
-      <div className="relative z-10 mx-auto grid w-full max-w-[1544px] flex-1 gap-6 p-4 md:px-6 md:py-4 lg:grid-cols-[minmax(0,1fr)_var(--rail-w)]">
-        <div className="flex min-w-0 flex-col items-center gap-3">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1544px] flex-1 gap-x-6 px-4 md:px-6 lg:grid-cols-[minmax(0,1fr)_var(--rail-w)]">
+        {/* Fits the viewport below the sticky nav: the table flexes, the controls are always on screen. */}
+        <div className="play-fit flex min-w-0 flex-col items-center gap-3 pt-3">
           <IntroNotice />
 
           {/* Phone HUD row */}
@@ -63,28 +64,35 @@ export default function PlayScreen() {
             </div>
           )}
 
-          <div className="relative flex w-full max-w-[880px] flex-col items-center gap-2">
-            <ShoeObject className="absolute top-0 right-0" />
-            <DealerArea />
-            <BannerZone />
-            <PlayerArea />
-            <BetCircle />
+          {/* Table: a size container; --card-w follows its height and width (theme.css .table-fit). */}
+          <div
+            className="table-fit relative flex min-h-[340px] w-full max-w-[880px] flex-1 flex-col items-center justify-center gap-2"
+            data-hands={Math.max(1, round.hands.length)}
+          >
+            {/* Inner block is as tall as the hands, so the shoe sits beside the dealer row, inside the table. */}
+            <div className="relative flex w-full flex-col items-center gap-2">
+              <ShoeObject className="absolute top-0 right-0" />
+              <DealerArea />
+              <BannerZone />
+              <PlayerArea />
+            </div>
           </div>
 
           {/* Controls: sticky above the tab bar on phone */}
-          <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex w-full max-w-[880px] flex-col items-center gap-3 md:relative md:bottom-auto">
+          <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex w-full max-w-[880px] flex-col items-center gap-2 md:relative md:bottom-auto">
             <div className="flex w-full justify-center md:absolute md:-translate-y-full md:pb-3">
               <CoachHint />
             </div>
-            <div className="flex w-full flex-col items-center gap-3 md:flex-row md:items-start md:justify-center">
+            <div className="flex w-full flex-col items-center gap-2 md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-3">
+              <BetCircle />
               {betweenRounds && <ChipTray />}
               <ActionBar />
             </div>
           </div>
-          <Footer onFelt className="mt-auto" />
+          <Footer onFelt className="py-2" />
         </div>
 
-        <aside aria-label="Table info" className="glass-2 hidden h-fit flex-col gap-4 p-4 md:grid md:grid-cols-2 lg:sticky lg:top-[80px] lg:flex lg:flex-col">
+        <aside aria-label="Table info" className="glass-2 hidden h-fit flex-col gap-4 p-4 max-lg:mb-4 md:grid md:grid-cols-2 lg:sticky lg:top-[calc(var(--nav-h)+12px)] lg:mt-3 lg:flex lg:max-h-[calc(100dvh-var(--nav-h)-24px)] lg:flex-col lg:overflow-y-auto">
           <BankrollPanel />
           <div className="hidden md:block lg:hidden" />
           <hr className="border-border-subtle md:col-span-2" />

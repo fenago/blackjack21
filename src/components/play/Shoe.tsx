@@ -11,8 +11,8 @@ export function ShoeObject({ className }: { className?: string }) {
   const { dealingSlow } = useGame()
   const reduced = useReducedMotion()
   return (
-    <div className={cn('flex flex-col items-center gap-1', className)} aria-hidden={!dealingSlow}>
-      <div id={SHOE_ORIGIN_ID} className="relative" style={{ width: 'calc(var(--card-w) * 0.8)', aspectRatio: 'var(--card-ratio)' }}>
+    <div className={cn('pointer-events-none flex flex-col items-center gap-1 pt-2 pr-2', className)} aria-hidden={!dealingSlow}>
+      <div id={SHOE_ORIGIN_ID} className="relative max-md:invisible" style={{ width: 'calc(var(--card-w) * 0.6)', aspectRatio: 'var(--card-ratio)' }}>
         {[0, 1, 2].map((i) => (
           <span key={i} className="absolute inset-0 overflow-hidden rounded-[6px] shadow-card" style={{ transform: `translate(${i * 2}px, ${-i * 2}px) rotate(-8deg)` }}>
             <CardBack />

@@ -47,6 +47,8 @@ export function ActionBar() {
   const { prefs } = usePrefs()
   const { round, actions, busy, canDeal, dealReason, deal, act, coachBest, bankrollEmpty } = g
   const betweenRounds = round.phase === 'betting' || round.phase === 'settled'
+  // Rule-dependent actions the table doesn't offer are hidden, not shown disabled (Double/Split stay).
+  const shown = ACTIONS.filter((a) => a.action !== 'surrender' || round.rules.surrender !== 'none')
   const barRef = useRef<HTMLDivElement>(null)
   const dealRef = useRef<HTMLButtonElement>(null)
 
@@ -58,17 +60,17 @@ export function ActionBar() {
     if (document.querySelector('[role="dialog"]')) return
     if (active && active !== document.body && !barRef.current?.contains(active) && active.tagName !== 'BUTTON') return
     const first = ACTIONS.find((a) => actions.includes(a.action))
-    barRef.current?.querySelector<HTMLButtonElement>(`[data-action="${first?.action}"]`)?.focus()
+    barRef.current?.querySelector<HTMLButtonElement>(`[data-action="${first?.action}"]`)?.focus({ preventScroll: true })
   }, [busy, decisionKey, actions, round.phase])
 
   useEffect(() => {
     if (round.phase !== 'settled' || busy || bankrollEmpty) return
     if (document.querySelector('[role="dialog"]')) return
-    dealRef.current?.focus()
+    dealRef.current?.focus({ preventScroll: true })
   }, [round.phase, busy, bankrollEmpty])
 
   return (
-    <div ref={barRef} className="glass-2 w-full rounded-lg p-3 md:w-auto md:min-w-[520px]" data-testid="action-bar">
+    <div ref={barRef} className={cn("glass-2 w-full rounded-lg p-3 md:w-auto", betweenRounds ? "md:min-w-[280px]" : "md:min-w-[520px]")} data-testid="action-bar">
       {betweenRounds ? (
         <div className="flex flex-col gap-1">
           <Button
@@ -91,8 +93,8 @@ export function ActionBar() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-5 gap-2" role="group" aria-label="Actions">
-          {ACTIONS.map(({ action, label, key, Icon }) => {
+        <div className={cn('grid gap-2', shown.length === 5 ? 'grid-cols-5' : 'grid-cols-4')} role="group" aria-label="Actions">
+          {shown.map(({ action, label, key, Icon }) => {
             const reason = disabledReason(action, g)
             const enabled = reason === null
             const isBest = prefs.coach === 'before' && coachBest?.action === action
@@ -141,7 +143,7 @@ export function ActionBar() {
             )
           })}
           <div className="sr-only">
-            {ACTIONS.map(({ action }) => {
+            {shown.map(({ action }) => {
               const reason = disabledReason(action, g)
               return reason ? (
                 <span key={action} id={`reason-${action}`}>

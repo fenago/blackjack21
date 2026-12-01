@@ -1,0 +1,205 @@
+{
+  "viewport": "desktop-2000x1125",
+  "scenario": "hit-3plus",
+  "seed": 7,
+  "screenshots": [
+    "docs/qa/reports/img/card-readability/baseline/desktop-2000x1125-hit-3plus.png",
+    "docs/qa/reports/img/card-readability/baseline/desktop-2000x1125-hit-3plus-closeup.png"
+  ],
+  "results": [
+    {
+      "id": "RC-00",
+      "check": "Deal button inside viewport and on top (pre-deal)",
+      "pass": true,
+      "detail": "[{\"label\":\"Deal Space\",\"rect\":{\"x\":766,\"y\":572,\"w\":494,\"h\":52},\"viewport\":{\"w\":2000,\"h\":1125},\"inViewport\":true,\"onTop\":true,\"headerOverlap\":false,\"coveredBy\":\"\"}]"
+    },
+    {
+      "id": "RC-01",
+      "check": "Face-up card images loaded (naturalWidth > 0)",
+      "pass": true,
+      "detail": "7D:7D.svg nw=744, 5H:5H.svg nw=744, 3S:3S.svg nw=744, 3C:3C.svg nw=744, 8D:8D.svg nw=744"
+    },
+    {
+      "id": "RC-02",
+      "check": "Every card rendered >= 120px wide",
+      "pass": false,
+      "detail": "widths: 7D=112, back=112, 5H=112, 3S=112, 3C=112, 8D=112"
+    },
+    {
+      "id": "RC-03",
+      "check": "Overlapped cards: unobscured width >= 50% of card width",
+      "pass": false,
+      "detail": "Dealer/7D: 45px = 39%, player-hand/5H: 45px = 39%, player-hand/3S: 47px = 40%, player-hand/3C: 43px = 38%"
+    },
+    {
+      "id": "RC-04",
+      "check": "Corner index ink present on every face-up card (>= 3% of corner region)",
+      "pass": false,
+      "detail": "7D=0.0%, 5H=0.0%, 3S=0.0%, 3C=0.0%, 8D=0.0%"
+    },
+    {
+      "id": "RC-05",
+      "check": "Dealer label fully in viewport, on top, not under header",
+      "pass": true,
+      "detail": "[{\"label\":\"Dealer · Shows 7\",\"rect\":{\"x\":772,\"y\":72,\"w\":112,\"h\":20},\"viewport\":{\"w\":2000,\"h\":1125},\"inViewport\":true,\"onTop\":true,\"headerOverlap\":false,\"coveredBy\":\"\"}]"
+    },
+    {
+      "id": "RC-06",
+      "check": "Every action button fully in viewport and not covered",
+      "pass": true,
+      "detail": "5 buttons OK: Hit H, Stand S, Double D, Split P, Surrender R"
+    },
+    {
+      "id": "RC-07",
+      "check": "No card element intersects the header",
+      "pass": true,
+      "detail": "header={\"y\":0,\"h\":56}; offenders: none"
+    },
+    {
+      "id": "RC-08",
+      "check": "Surrender not rendered when rules disallow it",
+      "pass": false,
+      "detail": "surrender buttons rendered: 1"
+    }
+  ],
+  "cards": [
+    {
+      "code": "7D",
+      "label": "7 of diamonds",
+      "group": "Dealer",
+      "rect": {
+        "x": 647.3262329101562,
+        "y": 111.15450286865234,
+        "width": 116.0350341796875,
+        "height": 158.48788452148438
+      },
+      "cssWidth": 112,
+      "faceUp": true,
+      "img": {
+        "src": "7D.svg",
+        "complete": true,
+        "naturalWidth": 744,
+        "w": 116.0350341796875
+      },
+      "overlapped": true,
+      "visibleW": 44.796875,
+      "visibleRatio": 0.3860633585079937,
+      "inViewport": true
+    },
+    {
+      "code": "back",
+      "label": "Face-down card",
+      "group": "Dealer",
+      "rect": {
+        "x": 692.1231079101562,
+        "y": 111.15450286865234,
+        "width": 116.0350341796875,
+        "height": 158.48788452148438
+      },
+      "cssWidth": 112,
+      "faceUp": false,
+      "img": {
+        "src": "9D.svg",
+        "complete": true,
+        "naturalWidth": 744,
+        "w": 116.0350341796875
+      },
+      "overlapped": false,
+      "visibleW": 116.0350341796875,
+      "visibleRatio": 1,
+      "inViewport": true
+    },
+    {
+      "code": "5H",
+      "label": "5 of hearts",
+      "group": "player-hand",
+      "rect": {
+        "x": 649.8418579101562,
+        "y": 440.7638854980469,
+        "width": 116.0350341796875,
+        "height": 158.48788452148438
+      },
+      "cssWidth": 112,
+      "faceUp": true,
+      "img": {
+        "src": "5H.svg",
+        "complete": true,
+        "naturalWidth": 744,
+        "w": 116.0350341796875
+      },
+      "overlapped": true,
+      "visibleW": 44.796875,
+      "visibleRatio": 0.3860633585079937,
+      "inViewport": true
+    },
+    {
+      "code": "3S",
+      "label": "3 of spades",
+      "group": "player-hand",
+      "rect": {
+        "x": 694.6387329101562,
+        "y": 440.7638854980469,
+        "width": 116.0350341796875,
+        "height": 158.48788452148438
+      },
+      "cssWidth": 112,
+      "faceUp": true,
+      "img": {
+        "src": "3S.svg",
+        "complete": true,
+        "naturalWidth": 744,
+        "w": 116.0350341796875
+      },
+      "overlapped": true,
+      "visibleW": 46.81439208984375,
+      "visibleRatio": 0.40345049597131794,
+      "inViewport": true
+    },
+    {
+      "code": "3C",
+      "label": "3 of clubs",
+      "group": "player-hand",
+      "rect": {
+        "x": 741.453125,
+        "y": 442.203125,
+        "width": 112,
+        "height": 155.609375
+      },
+      "cssWidth": 112,
+      "faceUp": true,
+      "img": {
+        "src": "3C.svg",
+        "complete": true,
+        "naturalWidth": 744,
+        "w": 112
+      },
+      "overlapped": true,
+      "visibleW": 42.77935791015625,
+      "visibleRatio": 0.3819585527692522,
+      "inViewport": true
+    },
+    {
+      "code": "8D",
+      "label": "8 of diamonds",
+      "group": "player-hand",
+      "rect": {
+        "x": 784.2324829101562,
+        "y": 440.7638854980469,
+        "width": 116.0350341796875,
+        "height": 158.48788452148438
+      },
+      "cssWidth": 112,
+      "faceUp": true,
+      "img": {
+        "src": "8D.svg",
+        "complete": true,
+        "naturalWidth": 744,
+        "w": 116.0350341796875
+      },
+      "overlapped": false,
+      "visibleW": 116.0350341796875,
+      "visibleRatio": 1,
+      "inViewport": true
+    }
+  ]
+}

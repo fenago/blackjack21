@@ -222,7 +222,7 @@
   --card-w-min: 64px;                   /* readable floor (phone) */
   --card-w-max: 96px;                   /* phone ceiling; raised per breakpoint below */
   --chip-size: 48px;
-  --bet-circle: 88px;
+  --bet-circle: 56px;                   /* compact: sits beside the action bar so the table keeps its height */
   --target-min: 44px;                   /* primary touch targets */
 
   /* Motion (mirror of motion-ux-principles; JS twin: src/ui/motion.ts) */
@@ -253,9 +253,10 @@
 }
 
 @media (min-width: 640px)  { :root { --card-w: 92px;  --chip-size: 52px; --card-w-max: 112px; } }
-@media (min-width: 1024px) { :root { --card-w: 124px; --chip-size: 56px; --bet-circle: 104px; --card-w-max: 132px; } }
+@media (min-width: 1024px) { :root { --card-w: 124px; --chip-size: 56px; --bet-circle: 72px; --card-w-max: 132px; } }
 @media (min-width: 1024px) and (max-width: 1279px) { :root { --rail-w: 288px; } }
-@media (min-width: 1280px) { :root { --card-w-max: 168px; } }
+@media (min-width: 1280px) { :root { --card-w-max: 152px; } }
+@media (min-width: 1680px) { :root { --card-w-max: 164px; } }
 /* 3-4 split hands on phone may shrink; the fan stays >= 0.5 so each corner index remains readable */
 @media (max-width: 639px) { .table-fit[data-hands="3"], .table-fit[data-hands="4"] { --card-w-min: 52px; } }
 
@@ -290,6 +291,7 @@
    -------------------------------------------------------------------------- */
 @layer base {
   html {
+    scroll-padding-top: calc(var(--nav-h) + 8px);  /* focused/scrolled-to content never lands under the sticky nav */
     background: var(--bg);
     color: var(--text-primary);
     font-family: var(--font-stack);
@@ -410,22 +412,27 @@
     container-type: size;
     --hands-div: 1;
     --table-chrome: 224px;
+    --row-extra: 160px;   /* total pill + gap + well padding beside each 4-slot well */
     --shoe-k: 0;          /* shoe width (0.6 card) x 2 sides, reserved only where the shoe is visible */
     --card-w: clamp(
       var(--card-w-min),
       min(
         (100cqh - var(--table-chrome)) / 2.78,
-        (100cqw / var(--hands-div) - 196px) / (1 + 3 * var(--card-fan) + var(--shoe-k))
+        (100cqw / var(--hands-div) - var(--row-extra)) / (1 + 3 * var(--card-fan) + var(--shoe-k))
       ),
       var(--card-w-max)
     );
   }
   @media (min-width: 768px) {
-    .table-fit { --shoe-k: 1.2; }
+    .table-fit { --shoe-k: 1.2; --row-extra: 196px; }
     .table-fit[data-hands="2"] { --hands-div: 2; --shoe-k: 0; }
     .table-fit[data-hands="3"] { --hands-div: 3; --shoe-k: 0; }
     .table-fit[data-hands="4"] { --hands-div: 4; --shoe-k: 0; }
   }
+
+  /* Play column = exactly the viewport under the nav (phone: also above the tab bar) */
+  .play-fit { min-height: calc(100dvh - 48px - var(--tabbar-h) - env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) { .play-fit { min-height: calc(100dvh - var(--nav-h)); } }
 
   /* Card well (glass-1 flat) */
   .card-well {

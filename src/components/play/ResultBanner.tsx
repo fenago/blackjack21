@@ -78,8 +78,12 @@ export function BannerZone() {
     )
   }
   return (
-    <div className="flex min-h-[72px] items-center justify-center md:min-h-[88px]">
-      <AnimatePresence mode="wait">{content}</AnimatePresence>
+    // Reserved gap between the hands; the banner floats over it (and the well padding) so it never
+    // costs card height. z above the wells, below sheets.
+    <div className="relative h-10 w-full shrink-0 md:h-14">
+      <div className="absolute inset-x-0 top-1/2 z-[25] flex -translate-y-1/2 justify-center">
+        <AnimatePresence mode="wait">{content}</AnimatePresence>
+      </div>
     </div>
   )
 }
