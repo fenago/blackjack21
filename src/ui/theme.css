@@ -425,7 +425,7 @@
   }
   @media (min-width: 768px) {
     .table-fit { --shoe-k: 1.2; --row-extra: 196px; }
-    .table-fit[data-hands="2"] { --hands-div: 2; --shoe-k: 0; }
+    .table-fit[data-hands="2"] { --hands-div: 2; --shoe-k: 0; --row-extra: 170px; }
     .table-fit[data-hands="3"] { --hands-div: 3; --shoe-k: 0; }
     .table-fit[data-hands="4"] { --hands-div: 4; --shoe-k: 0; }
   }

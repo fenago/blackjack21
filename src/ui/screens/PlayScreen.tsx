@@ -66,7 +66,7 @@ export default function PlayScreen() {
 
           {/* Table: a size container; --card-w follows its height and width (theme.css .table-fit). */}
           <div
-            className="table-fit relative flex min-h-[340px] w-full max-w-[880px] flex-1 flex-col items-center justify-center gap-2"
+            className="table-fit relative flex min-h-[340px] w-full max-w-[1120px] flex-1 flex-col items-center justify-center gap-2"
             data-hands={Math.max(1, round.hands.length)}
           >
             {/* Inner block is as tall as the hands, so the shoe sits beside the dealer row, inside the table. */}
