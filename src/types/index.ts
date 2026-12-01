@@ -174,8 +174,8 @@ export const DEFAULT_RULES: RulesConfig = {
   penetration: 0.75,
 };
 
-/** Ids of the built-in rule presets shown in Play settings and the Strategy Lab. */
-export type RulesPresetId = 'vegas-6d-s17' | 'vegas-6d-h17' | 'with-surrender' | 'bad-6-5' | 'eight-deck-h17';
+/** Ids of the built-in rule presets (docs/strategy/rules-spec.md section 1). */
+export type RulesPresetId = '6d-s17-das-32' | '6d-h17-das-32' | '6d-s17-das-65';
 
 /** A named rule set for pickers. `label` and `description` are user-facing copy (Juni may refine). */
 export interface RulesPreset {
@@ -185,14 +185,15 @@ export interface RulesPreset {
   rules: RulesConfig;
 }
 
-/** Built-in presets. Vance confirms the semantics; values must pass Dex's validateRules(). */
+/** Built-in presets, exactly Vance's draft list. Values must pass Dex's validateRules(). */
 export const RULES_PRESETS: readonly RulesPreset[] = [
-  { id: 'vegas-6d-s17', label: '6 decks, S17 (default)', description: 'Dealer stands on soft 17, double after split, 3:2.', rules: DEFAULT_RULES },
-  { id: 'vegas-6d-h17', label: '6 decks, H17', description: 'Dealer hits soft 17. Slightly worse for the player.', rules: { ...DEFAULT_RULES, dealerHitsSoft17: true } },
-  { id: 'with-surrender', label: '6 decks, S17, late surrender', description: 'Default rules plus late surrender.', rules: { ...DEFAULT_RULES, surrender: 'late' } },
-  { id: 'bad-6-5', label: '6 decks, blackjack pays 6:5', description: 'Default rules but blackjack pays only 6:5. Much worse for the player.', rules: { ...DEFAULT_RULES, blackjackPays: 1.2 } },
-  { id: 'eight-deck-h17', label: '8 decks, H17', description: 'Eight decks, dealer hits soft 17.', rules: { ...DEFAULT_RULES, decks: 8, dealerHitsSoft17: true } },
+  { id: '6d-s17-das-32', label: '6 decks, S17, 3:2 (default)', description: 'Dealer stands on soft 17, double after split, blackjack pays 3:2.', rules: DEFAULT_RULES },
+  { id: '6d-h17-das-32', label: '6 decks, H17, 3:2', description: 'Dealer hits soft 17. Slightly worse for the player.', rules: { ...DEFAULT_RULES, dealerHitsSoft17: true } },
+  { id: '6d-s17-das-65', label: '6 decks, S17, 6:5', description: 'Default rules but blackjack pays only 6:5. Much worse for the player.', rules: { ...DEFAULT_RULES, blackjackPays: 1.2 } },
 ];
+
+/** Default preset id. */
+export const DEFAULT_PRESET_ID: RulesPresetId = '6d-s17-das-32';
 
 /** Table betting limits in units. Martingale stops doubling at `max`. */
 export interface TableLimits {
@@ -200,8 +201,17 @@ export interface TableLimits {
   max: number;
 }
 
-/** Default limits: 1 to 500 units (real limits are what break Martingale). */
+/** Strategy Lab limits: 1 to 500 units (real limits are what break Martingale). */
 export const DEFAULT_LIMITS: TableLimits = { min: 1, max: 500 };
+
+/** Play table limits in chips (1 chip = 1 unit), decision D3. */
+export const PLAY_LIMITS: TableLimits = { min: 5, max: 500 };
+
+/** Chip denominations on the Play rack, decision D3. */
+export const CHIP_VALUES = [5, 10, 25, 100] as const;
+
+/** Play bankroll at session start (session-only, not persisted), decision D3. */
+export const PLAY_STARTING_BANKROLL = 1000;
 
 /* ------------------------------------------------------------------ */
 /* Counting                                                            */
@@ -275,17 +285,19 @@ export interface DealerState {
   isBust: boolean;
 }
 
-/** Round phase. Flow: betting -> dealing -> insurance? -> playerTurn -> dealerTurn -> settled. */
-export type RoundPhase = 'betting' | 'dealing' | 'insurance' | 'playerTurn' | 'dealerTurn' | 'settled';
+/**
+ * Round phase. Flow: betting -> dealing -> (peek, internal) -> playerTurn -> dealerTurn -> settled.
+ * A dealer or player blackjack jumps straight to 'settled'. Insurance is not offered in the draft
+ * (rules-spec section 6); adding it later is a contract change.
+ */
+export type RoundPhase = 'betting' | 'dealing' | 'playerTurn' | 'dealerTurn' | 'settled';
 
-/** Settlement of one round. `net` includes insurance. `cardsSeen` (incl. hole card) feeds the counter. */
+/** Settlement of one round. `cardsSeen` (all cards incl. the hole card) feeds the counter. */
 export interface RoundResult {
   hands: { cards: Card[]; bet: number; doubled: boolean; outcome: HandOutcome; net: number }[];
   dealer: Card[];
   dealerBlackjack: boolean;
-  insuranceBet: number;
-  insuranceNet: number;
-  /** Total units staked this round: initial bet + doubles + splits (+ insurance). */
+  /** Total units staked this round: initial bet + doubles + splits. */
   wagered: number;
   net: number;
   cardsSeen: Card[];
@@ -306,9 +318,6 @@ export interface RoundState {
   dealer: DealerState;
   /** Legal actions for the active hand right now. Drives the action bar. Empty outside 'playerTurn'. */
   legalActions: Action[];
-  /** True in 'insurance' (dealer shows an ace). */
-  insuranceOffered: boolean;
-  insuranceBet: number;
   /**
    * Cards the engine needs before it can continue. When > 0, the caller draws exactly this many
    * from the shoe and dispatches `{ type: 'cards', cards }`. 4 at the deal (P, D, P, D), then 1 at a time.
@@ -322,7 +331,6 @@ export interface RoundState {
 export type RoundEvent =
   | { type: 'bet'; amount: number }
   | { type: 'cards'; cards: Card[] }
-  | { type: 'insurance'; take: boolean }
   | { type: 'action'; action: Action }
   | { type: 'next' };
 
@@ -348,7 +356,8 @@ export interface RoundContext {
   dealerUp: Card;
   /** Includes cards visible so far this round. */
   count: CountSnapshot;
-  bankroll: number;
+  /** Current bankroll in units, or null when unlimited (Strategy Lab, decision D5). */
+  bankroll: number | null;
   handIndex: number;
   handCount: number;
 }
@@ -362,7 +371,8 @@ export interface BetContext {
   limits: TableLimits;
   /** Count after the previous round. */
   count: CountSnapshot;
-  bankroll: number;
+  /** Current bankroll in units, or null when unlimited (Strategy Lab, decision D5). */
+  bankroll: number | null;
   baseUnit: number;
   lastResult: LastResult;
   /** Net units of the previous round, null on the first round. */
@@ -388,10 +398,10 @@ export interface Strategy {
   decide(ctx: RoundContext): Action;
   /** Initial bet in units, clamped by the caller to `ctx.limits` and bankroll. */
   bet(ctx: BetContext): number;
-  /** Take insurance? Default: never. */
-  insurance?(ctx: RoundContext): boolean;
-  /** Clear internal state (new session). */
+  /** Clear internal state (new session / new Lab run). Not called on reshuffle unless the strategy wants it. */
   reset?(): void;
+  /** Extra strategy-specific tallies for the results table, e.g. { progressionBusts: 3 } for Martingale. */
+  report?(): Record<string, number>;
 }
 
 /** Ids of the first-draft built-in strategies. */
@@ -418,8 +428,11 @@ export interface StrategyInfo {
 /* Simulation                                                          */
 /* ------------------------------------------------------------------ */
 
-/** Hand-count choices offered in the Lab. */
+/** Hand-count choices offered in the Lab (100k is the default). */
 export const SIM_HAND_OPTIONS = [10_000, 100_000, 1_000_000] as const;
+
+/** Default Lab seed (Juni's Lab flow). */
+export const DEFAULT_SEED = 21;
 
 /** Input for one Strategy Lab run. Structured-clone safe. */
 export interface SimConfig {
@@ -430,8 +443,13 @@ export interface SimConfig {
   hands: number;
   /** Same seed -> same shoes for every strategy (common random numbers). */
   seed: number;
+  /**
+   * Start of the bankroll chart. The Lab bankroll is unlimited (decision D5): bets and doubles
+   * are never refused for lack of funds, the series may go below 0, and `ruinedAtHand` records it.
+   */
   startingBankroll: number;
   baseUnit: number;
+  /** Table limits; Martingale resets when its next bet would exceed `limits.max`. */
   limits: TableLimits;
   /** Max points per bankroll series (downsampled), default 500. */
   seriesPoints: number;
@@ -459,7 +477,7 @@ export interface SimStats {
   hands: number;
   /** Sum of initial bets. */
   totalInitialBet: number;
-  /** Sum of all stakes incl. doubles, splits and insurance. */
+  /** Sum of all stakes incl. doubles and splits. */
   totalWagered: number;
   net: number;
   evPerHand: number;
@@ -478,6 +496,8 @@ export interface SimStats {
   /** First round where bankroll reached <= 0, or null. Play continues after ruin so EV uses all hands. */
   ruinedAtHand: number | null;
   outcomes: OutcomeCounts;
+  /** Strategy-specific tallies from `Strategy.report()`; {} if none. */
+  extras: Record<string, number>;
 }
 
 /** Results for one strategy in a run. */
@@ -506,10 +526,20 @@ export interface SimResult extends SimStats {
   handsPerSecond: number;
 }
 
+/** Live per-strategy figures shown while a run is in progress. */
+export interface StrategyProgress {
+  strategyId: string;
+  hands: number;
+  evPerHand: number;
+}
+
 /** Progress/cancel hooks for the pure runner (`runSimulation(config, hooks)` in src/sim/runner.ts). */
 export interface SimHooks {
-  /** Called at most ~10 times per second. `done`/`total` count rounds across all strategies. */
-  onProgress?: (done: number, total: number) => void;
+  /**
+   * Called at most ~10 times per second. Strategies run in lockstep on identically seeded shoes,
+   * so `done` = rounds completed per strategy and `total` = config.hands.
+   */
+  onProgress?: (done: number, total: number, partial: StrategyProgress[]) => void;
   isCancelled?: () => boolean;
   /** Injected clock in ms (performance.now in the worker, fake in tests). */
   now?: () => number;
@@ -525,7 +555,7 @@ export type WorkerRequest =
  * `done.elapsedMs` is a testability contract (Vera's performance tests).
  */
 export type WorkerResponse =
-  | { type: 'progress'; runId: string; done: number; total: number; strategyId: string; elapsedMs: number }
+  | { type: 'progress'; runId: string; done: number; total: number; elapsedMs: number; partial: StrategyProgress[] }
   | { type: 'done'; runId: string; result: SimResult; elapsedMs: number }
   | { type: 'error'; runId: string; message: string };
 
@@ -539,7 +569,7 @@ export type MotionState = 'idle' | 'running' | 'done';
 /** Theme preference. Dark is the default. */
 export type ThemePreference = 'dark' | 'light' | 'system';
 
-/** Coach timing: show the basic-strategy hint before the move, after a mismatch, or not at all. */
+/** Coach mode: off, show the chart move before acting, or flag mistakes after the move (D7, non-blocking). */
 export type CoachMode = 'off' | 'before' | 'after';
 
 /** Cross-screen preferences persisted to localStorage (with try/catch; in-memory fallback). */
@@ -549,7 +579,6 @@ export interface Preferences {
   showCount: boolean;
   reducedEffects: boolean;
   rulesPresetId: RulesPresetId;
-  startingBankroll: number;
 }
 
 /** Defaults for a first visit. */
@@ -558,6 +587,5 @@ export const DEFAULT_PREFERENCES: Preferences = {
   coach: 'off',
   showCount: false,
   reducedEffects: false,
-  rulesPresetId: 'vegas-6d-s17',
-  startingBankroll: 1000,
+  rulesPresetId: DEFAULT_PRESET_ID,
 };

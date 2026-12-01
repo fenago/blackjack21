@@ -1,0 +1,523 @@
+/* ==========================================================================
+   Blackjack21 theme: design tokens + glass material + focus + motion vars
+   Owner: Lumen (ui-designer). Spec and rationale: docs/ui/tokens.md
+   Import AFTER Tailwind in the main CSS entry:
+       @import "tailwindcss";
+       @import "./ui/theme.css";
+   Theme switch: <html data-theme="dark|light">  (default dark; resolve
+   "Match system" to dark/light in JS and always set the attribute).
+   Motion override: <html data-motion="reduced|full"> (absent = follow OS).
+   Transparency override: <html data-transparency="reduced|full"> (absent = OS).
+   Contrast figures for every text/surface pair: docs/ui/tokens.md section 7.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens: DARK "casino night" (default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Page and table */
+  --bg: #070b14;
+  --bg-elevated: #0c1220;
+  --lab-glow: #10233f;                  /* Lab page radial glow */
+  --felt-from: #0f3d30;                 /* table centre */
+  --felt-to: #06140f;                   /* table edge */
+  --felt-glow-cap: #174d3d;             /* brightest pixel allowed behind any text (Aurora must stay below) */
+  --felt-vignette: rgb(0 0 0 / 0.45);
+
+  /* Solid surfaces */
+  --surface-solid: #121a2a;             /* glass fallback, chart + table panels */
+  --surface-solid-2: #18223a;           /* tooltips, popovers, raised solid */
+
+  /* Text */
+  --text-primary: #f5f7fa;
+  --text-secondary: rgb(245 247 250 / 0.72);
+  --text-tertiary: rgb(245 247 250 / 0.56);     /* SOLID surfaces only */
+  --text-on-felt: #f5f7fa;                      /* text placed directly on the felt */
+  --text-on-felt-secondary: rgb(245 247 250 / 0.72);
+
+  /* Accent (gold): primary action, active hand, blackjack moment ONLY */
+  --accent: #e8c46a;
+  --accent-hover: #f0d488;
+  --accent-pressed: #d4ae52;
+  --accent-contrast: #1a1406;
+  --accent-soft: rgb(232 196 106 / 0.16);
+  --accent-glow: rgb(232 196 106 / 0.35);
+
+  /* Status (text + icon colours, all >= 4.5:1 on glass over felt) */
+  --success: #4ade80;
+  --success-soft: rgb(74 222 128 / 0.14);
+  --danger: #fca5a5;                    /* destructive text only */
+  --danger-fill: #dc2626;               /* destructive button fill, white text */
+  --warning: #fcd34d;
+  --info: #93c5fd;
+  --info-soft: rgb(147 197 253 / 0.14);
+
+  /* Borders and focus */
+  --border-subtle: rgb(255 255 255 / 0.10);
+  --border-strong: rgb(255 255 255 / 0.45);    /* >= 3:1, reduced-transparency borders */
+  --focus-ring: #7dd3fc;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Glass material (navy-tinted in dark: white tint loses contrast over bright felt) */
+  --glass-1-bg: rgb(20 28 44 / 0.40);
+  --glass-1-blur: 12px;
+  --glass-1-sat: 140%;
+  --glass-2-bg: rgb(20 28 44 / 0.55);
+  --glass-2-blur: 20px;
+  --glass-2-sat: 160%;
+  --glass-3-bg: rgb(20 28 44 / 0.72);
+  --glass-3-blur: 32px;
+  --glass-3-sat: 180%;
+  --glass-fallback-bg: rgb(18 26 42 / 0.92);   /* no backdrop-filter support */
+  --glass-border: rgb(255 255 255 / 0.18);
+  --glass-highlight: rgb(255 255 255 / 0.22);  /* inset top specular edge */
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0) 48%);
+  --scrim: rgb(7 11 20 / 0.55);                /* behind sheets/modals */
+
+  /* Elevation */
+  --elev-glass: 0 8px 32px rgb(0 0 0 / 0.35);
+  --elev-button: 0 1px 2px rgb(0 0 0 / 0.25);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.30);
+  --elev-card-lift: 0 14px 28px rgb(0 0 0 / 0.40);   /* in-flight, on ::after, fade by opacity */
+  --elev-chip: 0 2px 0 rgb(0 0 0 / 0.35), 0 4px 10px rgb(0 0 0 / 0.30);
+
+  /* Playing cards (always solid, never glass, never tinted) */
+  --card-face: #ffffff;
+  --card-border: rgb(0 0 0 / 0);
+  --suit-red: #c62828;                  /* fallback text card only */
+  --suit-black: #111827;
+
+  /* Casino chips (solid objects; label carries meaning, colour is secondary) */
+  --chip-5: #b3362f;
+  --chip-25: #2b6694;
+  --chip-100: #1f2633;
+  --chip-500: #6a4b9e;
+  --chip-label: #ffffff;
+  --chip-stripe: rgb(255 255 255 / 0.85);
+  --chip-ring: rgb(255 255 255 / 0.55);       /* outer 1px edge, >= 3:1 vs felt */
+
+  /* Charts (max 4 series; also encoded by dash pattern + direct label) */
+  --chart-1: #60a5fa;
+  --chart-2: #f59e0b;
+  --chart-3: #a78bfa;
+  --chart-4: #2dd4bf;
+  --chart-grid: rgb(245 247 250 / 0.12);
+  --chart-zero: rgb(245 247 250 / 0.40);
+  --chart-axis-text: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   2. Tokens: LIGHT ("daylight" sage felt; dark text everywhere)
+   -------------------------------------------------------------------------- */
+:root[data-theme="light"],
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #eef2f7;
+  --bg-elevated: #f7f9fc;
+  --lab-glow: #dce7f5;
+  --felt-from: #e1eee7;
+  --felt-to: #bfd9cc;
+  --felt-glow-cap: #e1eee7;
+  --felt-vignette: rgb(11 18 32 / 0.06);
+
+  --surface-solid: #ffffff;
+  --surface-solid-2: #f4f6fa;
+
+  --text-primary: #0b1220;
+  --text-secondary: rgb(11 18 32 / 0.68);
+  --text-tertiary: rgb(11 18 32 / 0.62);
+  --text-on-felt: #0b1220;
+  --text-on-felt-secondary: rgb(11 18 32 / 0.68);
+
+  --accent: #7a590c;                    /* never as text directly on felt-to (4.3:1); on glass/solid only */
+  --accent-hover: #8a6410;
+  --accent-pressed: #6a4d0a;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgb(122 89 12 / 0.12);
+  --accent-glow: rgb(184 134 11 / 0.28);
+
+  --success: #166534;
+  --success-soft: rgb(22 101 52 / 0.10);
+  --danger: #b91c1c;
+  --danger-fill: #b91c1c;
+  --warning: #92400e;
+  --info: #1d4ed8;
+  --info-soft: rgb(29 78 216 / 0.10);
+
+  --border-subtle: rgb(11 18 32 / 0.10);
+  --border-strong: rgb(11 18 32 / 0.48);
+  --focus-ring: #0369a1;
+
+  --glass-1-bg: rgb(255 255 255 / 0.45);
+  --glass-2-bg: rgb(255 255 255 / 0.60);
+  --glass-3-bg: rgb(255 255 255 / 0.75);
+  --glass-fallback-bg: rgb(255 255 255 / 0.94);
+  --glass-border: rgb(11 18 32 / 0.08);
+  --glass-highlight: rgb(255 255 255 / 0.80);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.35) 0%, rgb(255 255 255 / 0) 50%);
+  --scrim: rgb(11 18 32 / 0.30);
+
+  --elev-glass: 0 8px 24px rgb(15 23 42 / 0.12);
+  --elev-button: 0 1px 2px rgb(15 23 42 / 0.10);
+  --elev-card: 0 1px 2px rgb(15 23 42 / 0.16), 0 4px 12px rgb(15 23 42 / 0.12);
+  --elev-card-lift: 0 14px 28px rgb(15 23 42 / 0.20);
+  --elev-chip: 0 2px 0 rgb(15 23 42 / 0.20), 0 4px 10px rgb(15 23 42 / 0.16);
+
+  --card-border: rgb(11 18 32 / 0.14);  /* white card on pale felt needs an edge */
+  --chip-ring: rgb(11 18 32 / 0.35);
+
+  --chart-1: #2563eb;
+  --chart-2: #b45309;
+  --chart-3: #7c3aed;
+  --chart-4: #0f766e;
+  --chart-grid: rgb(11 18 32 / 0.10);
+  --chart-zero: rgb(11 18 32 / 0.40);
+}
+
+/* --------------------------------------------------------------------------
+   3. Theme-independent scale tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Typography (system stack only; never bundle SF Pro) */
+  --font-stack: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-stack-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --fs-display: 3rem;     --lh-display: 1.1;   --fw-display: 600;
+  --fs-title-1: 2rem;     --lh-title-1: 1.2;   --fw-title-1: 600;
+  --fs-title-2: 1.5rem;   --lh-title-2: 1.25;  --fw-title-2: 600;
+  --fs-headline: 1.125rem;--lh-headline: 1.35; --fw-headline: 600;
+  --fs-body: 1rem;        --lh-body: 1.5;      --fw-body: 400;
+  --fs-callout: 0.875rem; --lh-callout: 1.4;   --fw-callout: 500;
+  --fs-footnote: 0.75rem; --lh-footnote: 1.4;  --fw-footnote: 400;
+
+  /* Spacing (4-pt grid; Tailwind v4 default --spacing: 0.25rem already matches) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+
+  /* Radius (scales with element size) */
+  --radius-sm: 8px;      /* small badges, inputs inner */
+  --radius-md: 12px;     /* buttons, glass-1 wells, tooltips */
+  --radius-lg: 20px;     /* glass-2 panels, Lab cards */
+  --radius-xl: 28px;     /* glass-3 sheets, result banner */
+  --radius-pill: 999px;  /* chips, totals, segmented controls */
+
+  /* z-index */
+  --z-base: 0; --z-table: 10; --z-cards: 20; --z-controls: 30;
+  --z-toast: 40; --z-sheet: 50; --z-modal: 60;
+
+  /* Layout */
+  --nav-h: 56px;
+  --tabbar-h: 64px;                     /* phone bottom tab bar, + safe-area */
+  --action-bar-h: 72px;
+  --content-max: 1200px;
+  --rail-w: 320px;                      /* Play right rail, desktop */
+  --lab-config-w: 380px;
+  --card-ratio: 226 / 314;              /* Deck of Cards API PNG aspect */
+  --card-w: 72px;                       /* phone; overridden below */
+  --card-fan: 0.40;                     /* next card offset = 40% of card width */
+  --chip-size: 48px;
+  --bet-circle: 88px;
+  --target-min: 44px;                   /* primary touch targets */
+
+  /* Motion (mirror of motion-ux-principles; JS twin: src/ui/motion.ts) */
+  --motion-dur-instant: 100ms;
+  --motion-dur-fast: 150ms;
+  --motion-dur-base: 250ms;
+  --motion-dur-deal: 300ms;
+  --motion-dur-flip: 400ms;
+  --motion-dur-slow: 400ms;
+  --motion-dur-count-up: 900ms;
+  --motion-dur-celebrate: 1200ms;
+  --motion-stagger-deal: 120ms;
+  --motion-stagger-list: 60ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* distances / scales (set to neutral under reduced motion, section 9) */
+  --motion-press-scale: 0.97;           /* action buttons */
+  --motion-chip-press-scale: 0.96;      /* chips */
+  --motion-deal-rotate: -8deg;
+  --motion-deal-scale: 0.92;
+  --motion-rise-sheet: 24px;
+  --motion-rise-banner: 12px;
+  --motion-rise-hint: 8px;
+  --motion-rise-list: 12px;
+  --motion-active-hand-lift: -8px;
+  --motion-flip-perspective: 800px;
+}
+
+@media (min-width: 640px)  { :root { --card-w: 92px;  --chip-size: 52px; } }
+@media (min-width: 1024px) { :root { --card-w: 112px; --chip-size: 56px; --bet-circle: 104px; } }
+/* split hands on phone: Nova sets data-hands="3|4" on the player area */
+@media (max-width: 639px) { [data-hands="3"], [data-hands="4"] { --card-w: 56px; --card-fan: 0.36; } }
+
+/* --------------------------------------------------------------------------
+   4. shadcn/ui variable aliases (hand-built primitives read these)
+   Remove any :root block `shadcn init` generates; these are the source.
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  --background: var(--bg);
+  --foreground: var(--text-primary);
+  --card: var(--surface-solid);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-solid-2);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: var(--glass-2-bg);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--border-subtle);
+  --muted-foreground: var(--text-secondary);
+  --destructive: var(--danger-fill);
+  --border: var(--glass-border);
+  --input: var(--border-strong);
+  --ring: var(--focus-ring);
+  --radius: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-stack);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body { min-height: 100dvh; }
+
+  /* Focus: 2px ring + 2px offset, never removed */
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"],
+         [role="switch"], [role="slider"], [role="radio"], [tabindex]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+  /* Ring contrast verified: dark #7DD3FC >= 4.4:1 on every glass/felt; light #0369A1 >= 3.7:1. */
+}
+
+/* --------------------------------------------------------------------------
+   6. Glass material
+   Rule: blur ONLY where moving/scrolling content passes behind (nav, tab bar,
+   action bar, sticky bars, sheets, toasts, coach hint, result banner).
+   Static surfaces over the smooth felt/Lab gradient use .glass-flat (blur of a
+   smooth gradient is invisible and costs GPU). Budget: <= 4 blurred elements
+   on screen, <= 2 stacked.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .glass, .glass-1, .glass-2, .glass-3 {
+    --g-bg: var(--glass-2-bg);
+    --g-blur: var(--glass-2-blur);
+    --g-sat: var(--glass-2-sat);
+    --g-radius: var(--radius-lg);
+    background: var(--glass-sheen), var(--glass-fallback-bg);       /* fallback first */
+    border: 1px solid var(--glass-border);
+    border-radius: var(--g-radius);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-glass);
+    color: var(--text-primary);
+  }
+  .glass-1 { --g-bg: var(--glass-1-bg); --g-blur: var(--glass-1-blur); --g-sat: var(--glass-1-sat); --g-radius: var(--radius-md); }
+  .glass-2 { --g-bg: var(--glass-2-bg); --g-blur: var(--glass-2-blur); --g-sat: var(--glass-2-sat); --g-radius: var(--radius-lg); }
+  .glass-3 { --g-bg: var(--glass-3-bg); --g-blur: var(--glass-3-blur); --g-sat: var(--glass-3-sat); --g-radius: var(--radius-xl); }
+  /* glass-1 is small and close to the table: lighter shadow */
+  .glass-1 { box-shadow: inset 0 1px 0 var(--glass-highlight); }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .glass-1, .glass-2, .glass-3 {
+      background: var(--glass-sheen), var(--g-bg);
+      -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+      backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+    }
+  }
+  /* Flat glass: same tint/edge/sheen, no backdrop-filter (static surfaces) */
+  .glass-flat.glass, .glass-flat.glass-1, .glass-flat.glass-2, .glass-flat.glass-3 {
+    background: var(--glass-sheen), var(--g-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Solid panel (charts, tables, tooltips) */
+  .surface-solid {
+    background: var(--surface-solid);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--elev-glass);
+    color: var(--text-primary);
+  }
+  .scrim { background: var(--scrim); }
+
+  /* Table backgrounds */
+  .bg-felt {
+    background:
+      radial-gradient(120% 90% at 50% 38%, transparent 55%, var(--felt-vignette) 100%),
+      radial-gradient(110% 85% at 50% 38%, var(--felt-from) 0%, var(--felt-to) 72%),
+      var(--felt-to);
+  }
+  .bg-lab {
+    background:
+      radial-gradient(70% 55% at 15% 0%, var(--lab-glow) 0%, transparent 70%),
+      radial-gradient(60% 50% at 100% 100%, var(--lab-glow) 0%, transparent 70%),
+      var(--bg);
+  }
+
+  /* Numbers */
+  .tabular { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+
+  /* Playing card: outer element carries shadow + transforms; img is clipped by radius */
+  .playing-card {
+    position: relative;
+    width: var(--card-w);
+    aspect-ratio: var(--card-ratio);
+    border-radius: calc(var(--card-w) * 0.055);
+    background: var(--card-face);
+    box-shadow: 0 0 0 1px var(--card-border), var(--elev-card);
+    z-index: var(--z-cards);
+  }
+  .playing-card > img {
+    display: block; width: 100%; height: 100%;
+    object-fit: contain; border-radius: inherit;
+    user-select: none; -webkit-user-drag: none;
+  }
+  .playing-card::after {                /* in-flight lift shadow: animate opacity only */
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    box-shadow: var(--elev-card-lift);
+    opacity: var(--card-lift, 0);
+    pointer-events: none;
+  }
+  /* 3D flip scaffold (MV-02) */
+  .card-3d { perspective: var(--motion-flip-perspective); }
+  .card-3d__inner { position: relative; transform-style: preserve-3d; width: 100%; height: 100%; }
+  .card-3d__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: inherit; }
+  .card-3d__face--front { transform: rotateY(180deg); }
+
+  /* Card well (glass-1 flat) */
+  .card-well {
+    min-height: calc(var(--card-w) / (226 / 314) + 2 * var(--space-3));
+    padding: var(--space-3);
+  }
+
+  /* Casino chip token */
+  .chip-token {
+    --chip-color: var(--chip-25);
+    position: relative;
+    display: inline-grid; place-items: center;
+    width: var(--chip-size); height: var(--chip-size);
+    border-radius: var(--radius-pill);
+    background:
+      radial-gradient(circle at 50% 50%, var(--chip-color) 0 58%, transparent 59%),
+      repeating-conic-gradient(from 15deg, var(--chip-stripe) 0deg 12deg, var(--chip-color) 12deg 45deg);
+    box-shadow: 0 0 0 1px var(--chip-ring), var(--elev-chip);
+    color: var(--chip-label);
+    font: var(--fw-headline) var(--fs-callout) / 1 var(--font-stack);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+    forced-color-adjust: none;
+  }
+  .chip-token::before {                 /* inner dashed inlay ring */
+    content: ""; position: absolute; inset: 19%;
+    border-radius: inherit; border: 1.5px dashed rgb(255 255 255 / 0.55);
+    pointer-events: none;
+  }
+  .chip-token[data-value="5"]   { --chip-color: var(--chip-5); }
+  .chip-token[data-value="25"]  { --chip-color: var(--chip-25); }
+  .chip-token[data-value="100"] { --chip-color: var(--chip-100); --chip-stripe: var(--accent); }
+  .chip-token[data-value="500"] { --chip-color: var(--chip-500); }
+
+  /* Bet circle */
+  .bet-circle {
+    width: var(--bet-circle); height: var(--bet-circle);
+    border-radius: var(--radius-pill);
+    border: 2px dashed color-mix(in srgb, var(--text-on-felt) 55%, transparent);
+    display: grid; place-items: center;
+  }
+
+  /* Active hand (split): gold outline + lift; label text required alongside */
+  .hand-active { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+  /* Blackjack glow (static; the reduced-motion version of the celebration) */
+  .glow-accent { box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--accent), 0 0 32px var(--accent-glow); }
+}
+
+/* --------------------------------------------------------------------------
+   7. Reduced transparency / more contrast / forced colors
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:not([data-transparency="full"]) :is(.glass, .glass-1, .glass-2, .glass-3) {
+    background: var(--surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--border-strong);
+  }
+}
+:root[data-transparency="reduced"] :is(.glass, .glass-1, .glass-2, .glass-3) {
+  background: var(--surface-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--border-strong);
+}
+@media (prefers-contrast: more) {
+  :root, :root[data-theme] { --text-secondary: var(--text-primary); --glass-border: var(--border-strong); }
+}
+@media (forced-colors: active) {
+  :is(.glass, .glass-1, .glass-2, .glass-3, .surface-solid) {
+    background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText;
+    -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  }
+  :focus-visible { outline-color: Highlight !important; }
+  .hand-active { outline-color: Highlight; }
+}
+
+/* --------------------------------------------------------------------------
+   8. Reduced motion (OS or in-app). JS side: src/ui/motion.ts.
+   Travel distances and press scales go neutral; durations collapse to fast
+   fades. data-motion="full" opts out of the OS setting (Settings: Off).
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --motion-press-scale: 1;
+    --motion-chip-press-scale: 1;
+    --motion-deal-rotate: 0deg;
+    --motion-deal-scale: 1;
+    --motion-rise-sheet: 0px;
+    --motion-rise-banner: 0px;
+    --motion-rise-hint: 0px;
+    --motion-rise-list: 0px;
+    --motion-active-hand-lift: 0px;
+    --motion-dur-deal: var(--motion-dur-fast);
+    --motion-dur-flip: var(--motion-dur-fast);
+    --motion-dur-slow: var(--motion-dur-fast);
+    --motion-dur-base: var(--motion-dur-fast);
+    --motion-dur-count-up: 0ms;
+    --motion-dur-celebrate: 0ms;
+    --motion-stagger-deal: 0ms;
+    --motion-stagger-list: 0ms;
+  }
+}
+:root[data-motion="reduced"] {
+  --motion-press-scale: 1;
+  --motion-chip-press-scale: 1;
+  --motion-deal-rotate: 0deg;
+  --motion-deal-scale: 1;
+  --motion-rise-sheet: 0px;
+  --motion-rise-banner: 0px;
+  --motion-rise-hint: 0px;
+  --motion-rise-list: 0px;
+  --motion-active-hand-lift: 0px;
+  --motion-dur-deal: var(--motion-dur-fast);
+  --motion-dur-flip: var(--motion-dur-fast);
+  --motion-dur-slow: var(--motion-dur-fast);
+  --motion-dur-base: var(--motion-dur-fast);
+  --motion-dur-count-up: 0ms;
+  --motion-dur-celebrate: 0ms;
+  --motion-stagger-deal: 0ms;
+  --motion-stagger-list: 0ms;
+}
