@@ -1,0 +1,70 @@
+# Blackjack21: Vite + React + TypeScript SPA on Netlify
+# Owner: Harbor (netlify-engineer). This file is the single source of truth for
+# build settings. Do not change build settings in the Netlify UI without mirroring
+# them here. No secrets in this file: it is committed. The app needs none.
+# Runbook: docs/ops/netlify-runbook.md
+#
+# Rollback for any change to this file: Netlify UI -> Deploys -> open the last
+# good production deploy -> "Publish deploy" (instant, no rebuild). Then revert
+# the commit on main so the next build doesn't bring the change back.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Keep in sync with .nvmrc / package.json "engines".
+  NODE_VERSION = "22"
+
+[functions]
+  # Default location, listed explicitly. Empty for the draft (no deck-proxy yet).
+  directory = "netlify/functions"
+
+# ---------------------------------------------------------------------------
+# Headers
+# ---------------------------------------------------------------------------
+
+# Vite emits content-hashed files to dist/assets/: safe to cache forever.
+# Do NOT put un-hashed files in public/assets/ (they would land here too).
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Security headers for every route (merged with the rule above for /assets/*).
+# CSP notes (details in docs/ops/netlify-runbook.md):
+#  - script-src 'self': Vite's production index.html loads one external module
+#    script; the modulepreload polyfill is bundled, not inline. Adding an inline
+#    <script> to index.html (e.g. a theme anti-flash snippet) WILL be blocked.
+#  - worker-src 'self' blob:: Vite emits `new Worker(new URL(...), {type:"module"})`
+#    as a same-origin file in /assets/ ('self'); blob: covers inline workers.
+#  - style-src 'unsafe-inline': Motion, Tailwind/shadcn and React Bits inject
+#    <style> tags or style attributes.
+#  - deckofcardsapi.com: API fetches (connect-src) and card images (img-src).
+#    If the optional deck-proxy function is enabled later, remove it from both.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://deckofcardsapi.com; connect-src 'self' https://deckofcardsapi.com; worker-src 'self' blob:; font-src 'self' data:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    Strict-Transport-Security = "max-age=31536000"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+# ---------------------------------------------------------------------------
+# Redirects (evaluated top to bottom, first match wins; SPA rule stays LAST)
+# ---------------------------------------------------------------------------
+
+# A missing hashed asset (e.g. an old chunk requested by a tab opened before a
+# new deploy) must be a real 404, not index.html served as JavaScript with an
+# immutable cache header. Existing files still win (force defaults to false).
+[[redirects]]
+  from = "/assets/*"
+  to = "/404.html"
+  status = 404
+
+# SPA fallback: any path with no matching file serves index.html (200 rewrite).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
