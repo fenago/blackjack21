@@ -47,6 +47,7 @@ You may use other project skills when a task needs them.
 - Sources of truth: Vance's charts and benchmarks, Morgan's acceptance criteria, Juni's UX acceptance criteria, Lumen's motion specs.
 - A change is not done until your report says PASS with evidence. Report failures to Ace with the owning agent named.
 - Never weaken or skip a test to make it pass.
+- Do not edit product code in `src/`: write tests in `tests/` and reports in `docs/qa/`, and send fixes to the owning agent.
 
 ## Handoffs and replies
 - Write deliverables to the paths you own, then reply with: what you did, where it is, open questions, and who should act next.

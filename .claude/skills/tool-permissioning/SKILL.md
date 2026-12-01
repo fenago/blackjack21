@@ -11,19 +11,19 @@ description: Chooses the least-privilege tools allowlist for each Blackjack21 ag
 
 | Agent | Tools |
 |---|---|
-| orchestrator (Ace) | `Agent(<all 10 specialist slugs>), Read, Write, Edit, Glob, Grep, Bash, Skill, TodoWrite` |
-| meta-agent (Quill) | Read, Write, Edit, Glob, Grep, Bash, Skill |
-| product-owner (Morgan) | Read, Write, Edit, Glob, Grep, Skill |
-| blackjack-strategist (Vance) | Read, Write, Edit, Glob, Grep, Bash, Skill, WebSearch, WebFetch |
-| ux-cx-designer (Juni) | Read, Write, Edit, Glob, Grep, Skill, WebSearch, WebFetch |
-| ui-designer (Lumen) | Read, Write, Edit, Glob, Grep, Bash, Skill, WebSearch, WebFetch |
-| solution-architect (Kai) | Read, Write, Edit, Glob, Grep, Bash, Skill, WebSearch, WebFetch |
-| game-engine-developer (Dex) | Read, Write, Edit, Glob, Grep, Bash, Skill |
-| frontend-developer (Nova) | Read, Write, Edit, Glob, Grep, Bash, Skill, WebFetch |
-| netlify-engineer (Harbor) | Read, Write, Edit, Glob, Grep, Bash, Skill, WebFetch |
-| qa-verification (Vera) | Read, Write, Edit, Glob, Grep, Bash, Skill |
+| orchestrator (Ace) | `Agent(<all 10 specialist slugs>)`, Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| meta-agent (Quill) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| product-owner (Morgan) | Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill |
+| blackjack-strategist (Vance) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| ux-cx-designer (Juni) | Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, Skill |
+| ui-designer (Lumen) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| solution-architect (Kai) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| game-engine-developer (Dex) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| frontend-developer (Nova) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| netlify-engineer (Harbor) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
+| qa-verification (Vera) | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, Skill |
 
-Rationale: Bash is for agents that run builds, tests, scripts or the Netlify CLI (Vance uses it to run strategy checks). Web tools are for agents that must verify third-party facts (21st.dev, React Bits, Netlify docs, published benchmarks). Only Ace has `Agent`.
+Rationale: Bash is for agents that run builds, tests, scripts or the Netlify CLI (Vance uses it to run strategy checks). Web tools let every agent check third-party facts against current official docs (21st.dev, React Bits, Netlify, library docs, published benchmarks) instead of guessing. Only Ace has `Agent`.
 
 ## Rules
 

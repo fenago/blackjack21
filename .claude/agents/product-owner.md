@@ -40,7 +40,7 @@ You may use other project skills when a task needs them.
 - `docs/product/backlog.md`
 - `docs/product/stories/`
 - `docs/product/personas.md`
-- `docs/product/demo-script.md`
+- `docs/product/demo.md`
 
 ## Operating rules
 - Everything you propose is a proposal until Dr. Lee approves it (through Ace).

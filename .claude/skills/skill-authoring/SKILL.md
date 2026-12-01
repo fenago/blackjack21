@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: Writes and revises Blackjack21 Agent Skills (.claude/skills/<name>/SKILL.md plus reference files) following the Agent Skills authoring best practices - naming, descriptions, progressive disclosure, templates, feedback loops and evaluations. Use when Quill (meta-agent) creates a new skill, packages repeated know-how, splits a long skill, or fixes a skill that does not trigger or is ignored.
+description: Writes and revises Blackjack21 Agent Skills (SKILL.md files under .claude/skills plus reference files) following the Agent Skills authoring best practices - naming, descriptions, progressive disclosure, templates, feedback loops and evaluations. Use when Quill (meta-agent) creates a new skill, packages repeated know-how, splits a long skill, or fixes a skill that does not trigger or is ignored.
 ---
 
 # Skill authoring
