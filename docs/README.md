@@ -6,6 +6,8 @@ Research completed 2026-12-01, before writing any game code.
 |---|---|
 | [deck-of-cards-api.md](deck-of-cards-api.md) | Full API reference: every endpoint, its parameters, response shapes, error cases, and some behavior that isn't documented (taken from the server source code) |
 | [blackjack-integration-notes.md](blackjack-integration-notes.md) | How the API maps onto blackjack, the problems to plan around, and a recommended architecture for trying out strategies |
+| [agents/](agents/README.md) | **The agent team (11 roles) and their skills** for building the proof of concept. Documentation only; the agents haven't been built yet |
+| [agents/skills-catalog.md](agents/skills-catalog.md) | Every skill, grouped by owning agent |
 | [sample-responses/](sample-responses/) | Real JSON returned by the live API, kept for fixtures and tests |
 
 ## TL;DR
