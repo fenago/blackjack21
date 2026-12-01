@@ -11,12 +11,18 @@ export interface UiPreferences extends Preferences {
   motion: MotionPreference
   /** Phone: "Coach & count" panel expanded. */
   coachPanelOpen: boolean
+  /** Settings "Reduce transparency" (Ace default: added; maps to data-transparency in theme.css). */
+  transparency: MotionPreference
+  /** Settings "Table ambience" (Aurora). On by default; only mounts in dark theme without reduced motion. */
+  ambience: boolean
 }
 
 export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   ...DEFAULT_PREFERENCES,
   motion: 'system',
   coachPanelOpen: false,
+  transparency: 'system',
+  ambience: true,
 }
 
 /** Resolve the theme attribute ("Match system" resolved in JS, attribute always set). */
@@ -31,4 +37,6 @@ export function applyPrefsToDocument(prefs: UiPreferences, root: HTMLElement = d
   root.dataset.theme = resolveTheme(prefs.theme, systemDark)
   if (prefs.motion === 'system') delete root.dataset.motion
   else root.dataset.motion = prefs.motion
+  if (prefs.transparency === 'system') delete root.dataset.transparency
+  else root.dataset.transparency = prefs.transparency
 }

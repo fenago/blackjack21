@@ -12,8 +12,8 @@ export function Progress({ className, value, ...props }: ComponentProps<typeof P
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className="h-full w-full origin-left bg-accent transition-transform duration-(--motion-dur-base) ease-standard"
-        style={{ transform: `scaleX(${v / 100})` }}
+        className="h-full w-full bg-accent transition-transform duration-(--motion-dur-base) ease-standard"
+        style={{ transform: `translateX(-${100 - v}%)` }}
       />
     </ProgressPrimitive.Root>
   )

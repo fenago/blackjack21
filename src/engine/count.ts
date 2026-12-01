@@ -36,7 +36,8 @@ export function snapshotOf(running: number, cardsRemaining: number, rounding: Tc
 export class HiLoCounter {
   readonly system: CountSystemId = 'hilo'
   running = 0
-  constructor(readonly rounding: TcRounding = 'trunc') {}
+  readonly rounding: TcRounding
+  constructor(rounding: TcRounding = 'trunc') { this.rounding = rounding }
   reset(): void { this.running = 0 }
   see(c: Card | string): void { this.running += hiLoTag(typeof c === 'string' ? c : c.code) }
   seeAll(cards: readonly Card[]): void { this.running += hiLoSum(cards) }

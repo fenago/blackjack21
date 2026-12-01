@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 export function ToggleGroup({ className, ...props }: ComponentProps<typeof ToggleGroupPrimitive.Root>) {
   return (
     <ToggleGroupPrimitive.Root
-      className={cn('inline-flex flex-wrap items-center gap-1 rounded-full border border-glass-border bg-glass-1 p-1', className)}
+      className={cn('inline-flex min-h-10 flex-wrap items-center gap-1 rounded-full border border-glass-border bg-glass-1 p-1', className)}
       {...props}
     />
   )
