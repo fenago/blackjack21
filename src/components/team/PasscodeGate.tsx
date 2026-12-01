@@ -7,7 +7,8 @@ export function PasscodeGate({ message, busy, onSubmit }: { message?: string | n
   const [value, setValue] = useState('')
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
-  useEffect(() => input.current?.focus({ preventScroll: true }), [message])
+  // The screen remounts the gate (new key) after each rejection, so the field starts empty.
+  useEffect(() => input.current?.focus({ preventScroll: true }), [])
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const v = value.trim()

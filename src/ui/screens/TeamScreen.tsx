@@ -60,6 +60,7 @@ export default function TeamScreen() {
   const api = useMemo(() => (fetchImpl ? createTeamApi(() => passcode.current, fetchImpl) : null), [fetchImpl])
   const [phase, setPhase] = useState<Phase>(passcode.current ? 'checking' : 'gate')
   const [gateMessage, setGateMessage] = useState<string | null>(null)
+  const [lockouts, setLockouts] = useState(0)
   const [status, setStatus] = useState<StatusResponse | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -67,6 +68,7 @@ export default function TeamScreen() {
     passcode.current = ''
     writePasscode(null)
     setGateMessage(message)
+    setLockouts((n) => n + 1)
     setPhase('gate')
   }, [])
 
@@ -251,14 +253,14 @@ export default function TeamScreen() {
   if (phase === 'gate' || !api) {
     return (
       <div className="bg-lab team-fit flex flex-col">
-        <PasscodeGate message={gateMessage} onSubmit={onGateSubmit} />
+        <PasscodeGate key={lockouts} message={gateMessage} onSubmit={onGateSubmit} />
       </div>
     )
   }
   if (phase === 'checking' && !status) {
     return (
       <div className="bg-lab team-fit flex flex-col">
-        <PasscodeGate busy message={null} onSubmit={onGateSubmit} />
+        <PasscodeGate key={lockouts} busy message={null} onSubmit={onGateSubmit} />
       </div>
     )
   }
