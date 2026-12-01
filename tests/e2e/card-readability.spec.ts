@@ -22,11 +22,15 @@ const GH_IMG = 'https://raw.githubusercontent.com/crobertsbmw/deckofcards/master
 const CACHE_DIR = path.resolve('playwright/.cache/card-images')
 const SHOT_DIR = path.resolve('docs/qa/reports/img/card-readability', process.env.QA_RUN_LABEL ?? 'latest')
 
-/** Viewports from the brief. minCardW: rendered card width floor in CSS px. */
+/**
+ * Viewports from the brief. minCardW: rendered card width floor in CSS px.
+ * Floor rule (Ace's decision for Dr. Lee, 2026-12-01, QA report F1): at width >= 1280 the floor is
+ * 120 px, except on short screens (viewport height < 800 px) where it is 96 px. Phone: 60 px.
+ */
 const VIEWPORTS = [
   { name: 'desktop-2000x1125', width: 2000, height: 1125, minCardW: 120, mobile: false },
   { name: 'desktop-1440x900', width: 1440, height: 900, minCardW: 120, mobile: false },
-  { name: 'laptop-1280x720', width: 1280, height: 720, minCardW: 120, mobile: false },
+  { name: 'laptop-1280x720', width: 1280, height: 720, minCardW: 96, mobile: false }, // height < 800: 96 px floor (Ace, F1)
   { name: 'phone-390x844', width: 390, height: 844, minCardW: 60, mobile: true },
 ] as const
 

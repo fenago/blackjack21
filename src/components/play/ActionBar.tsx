@@ -103,7 +103,14 @@ export function ActionBar() {
             const reasonId = `reason-${action}`
             return (
               <Tooltip key={action}>
-                <TooltipTrigger asChild>
+                <TooltipTrigger
+                  asChild
+                  // Programmatic focus (AC-PLAY-03) must not pop the shortcut tooltip: open on hover or
+                  // keyboard :focus-visible only. Radix skips its open handler when the event is default-prevented.
+                  onFocus={(e) => {
+                    if (!e.currentTarget.matches(':focus-visible')) e.preventDefault()
+                  }}
+                >
                   <Button
                     variant="glass"
                     size="lg"
