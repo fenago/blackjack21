@@ -71,8 +71,15 @@ export async function collect<T>(iter: AsyncIterable<T>, max = 10_000): Promise<
   return out
 }
 
-export function isApiError(err: unknown): err is { status: number; message: string } {
+export function isApiError(err: unknown): err is { status: number; message: string; error?: unknown } {
   return err instanceof Anthropic.APIError && typeof err.status === 'number'
+}
+
+/** The API's own error message (from the JSON body) when present, else the SDK message. */
+export function apiErrorMessage(err: { message: string; error?: unknown }): string {
+  const body = err.error as { error?: { message?: unknown }; message?: unknown } | undefined
+  const inner = body?.error?.message ?? body?.message
+  return typeof inner === 'string' && inner ? inner : err.message
 }
 
 /** Duck-typed so tests can throw a plain {status: 404}. */

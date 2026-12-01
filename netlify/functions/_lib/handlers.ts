@@ -1,7 +1,7 @@
 // Team Console HTTP API (contract: docs/architecture/team-console.md).
 // One router for /api/team/*; dependencies are injected so unit tests run with mocks.
 import { agentInfos, findDefinition, personaByAgentId } from './agents.ts'
-import { collect, isApiError, type ManagedAgentsApi, type SessionEvent } from './anthropic.ts'
+import { apiErrorMessage, collect, isApiError, type ManagedAgentsApi, type SessionEvent } from './anthropic.ts'
 import {
   budgetCents,
   METADATA_APP,
@@ -129,7 +129,7 @@ export function toErrorResponse(err: unknown, deps: Pick<Deps, 'env' | 'log'>): 
   if (err instanceof HttpError) return errorResponse(err.status, clean(err.message), err.extra)
   if (err instanceof GitHubError) return errorResponse(err.status, clean(err.message))
   if (isApiError(err)) {
-    const msg = clean(err.message)
+    const msg = clean(apiErrorMessage(err))
     if (err.status === 400 && /budget/i.test(msg)) {
       return errorResponse(409, 'The session budget is used up. Start a new session (or raise TEAM_SESSION_BUDGET_USD).')
     }
@@ -253,7 +253,7 @@ async function postMessage(req: Request, deps: Deps, rawId: string): Promise<Res
         events: [userMessage(text), { type: 'system.message', content: [{ type: 'text', text: branchNote(branch) }] }],
       })
     } catch (err) {
-      if (!(isApiError(err) && err.status === 400 && /system/i.test(err.message))) throw err
+      if (!(isApiError(err) && err.status === 400 && /system/i.test(apiErrorMessage(err)))) throw err
       // Model or API refused mid-conversation system context: put the note in the message instead.
       await api.sessions.events.send(session.id, { events: [userMessage(withBracketedNote(text, branch))] })
     }

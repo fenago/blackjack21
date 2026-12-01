@@ -4,7 +4,7 @@ import { getDefinitions, ORCHESTRATOR_SLUG, REMOTE_WORKSPACE_RULES } from '../..
 import { isSetupComplete, isSetupOutdated, runSetup } from '../../../netlify/functions/_lib/setup.ts'
 import { IDS_KEY } from '../../../netlify/functions/_lib/store.ts'
 import type { AgentDefinition, TeamIds } from '../../../netlify/functions/_lib/types.ts'
-import { memoryStore, mockApi } from './helpers.ts'
+import { memoryStore, mockApi } from './server-mocks.ts'
 
 const defs = getDefinitions()
 const now = () => new Date('2026-12-01T15:30:00Z')

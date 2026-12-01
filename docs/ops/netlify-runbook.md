@@ -11,7 +11,8 @@ Netlify renames buttons from time to time ("site" is now often "project"). If a 
   - Build command: `npm run build`
   - Publish directory: `dist`
   - Node version: 22
-- No environment variables or secrets are needed. The Deck of Cards API has no key.
+- The game needs no environment variables or secrets (the Deck of Cards API has no key).
+- The optional Team Console (`/team`) needs three secret environment variables. Setup steps: `docs/ops/team-console-setup.md`.
 
 ## 1. Connect the repo (once)
 
@@ -55,7 +56,7 @@ Use this if a new deploy breaks the live site.
 3. Then click **Lock to stop auto publishing** (top of the Deploys page), so the next push to `main` doesn't put the broken version back.
 4. Tell Ace. The team fixes the bug on a branch; when you approve the fix, publish it and click **Unlock** to resume automatic publishing.
 
-Rollback does not undo environment variable changes (we have none today).
+Rollback does not undo environment variable changes (only the Team Console uses any) and does not undo Team Console data: the agent IDs live in the site-wide Blobs store `team`, which is kept across deploys and rollbacks.
 
 ## 5. Turn on Deploy Previews
 
@@ -94,6 +95,32 @@ Known effects of the CSP:
 
 Not built for the draft. A small Netlify Function could route Deck of Cards API calls and card images through our own domain (`/api/deck/*`, `/api/card-img/*`) for timeouts, consistent errors and image caching. If enabled, the CSP tightens to same-origin only. Needs Kai's sign-off.
 
+## Team Console (Functions + Blobs)
+
+Details and Dr. Lee's setup: `docs/ops/team-console-setup.md`. Contract: `docs/architecture/team-console.md`.
+
+| Piece | Where | Notes |
+|---|---|---|
+| Function | `netlify/functions/team-api.ts`, path `/api/team` and `/api/team/*` | One router for all endpoints; wins over the SPA fallback because it declares a `path` |
+| Shared code | `netlify/functions/_lib/` | passcode check, Anthropic client, GitHub REST, Blobs, event normalizer, setup |
+| Agent definitions | `_lib/agent-definitions.generated.ts` | Generated from `.claude/agents/*.md` by `scripts/build-team-agents.mjs`, first step of `npm run build` and `npm run typecheck`; bundled by esbuild (no runtime file reads, no `included_files`) |
+| Blobs | site-wide store `team`, key `ids.json` | Environment ID, 11 agent IDs, versions and definition hashes. Survives redeploys and rollbacks |
+| Env vars | `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `TEAM_PASSCODE` (+ optional `TEAM_SESSION_BUDGET_USD`, `GITHUB_REPO`, `ANTHROPIC_WORKSPACE_ID`, `SITE_NAME`) | Functions scope only; never `VITE_` |
+| Responses | `Cache-Control: no-store` | Never cached at the CDN |
+
+Publishing from `/team` merges an `agent/*` branch into `main`: that is a production deploy, made by Dr. Lee's own click (with a confirmation step). With production locked (section 6) it still waits for **Publish deploy** in Netlify.
+
+Smoke checks on a deploy with the variables set:
+
+```bash
+curl -s https://<site>/api/team/status -H "x-team-passcode: <passcode>"   # JSON, configured: true
+curl -s -o /dev/null -w "%{http_code}\n" https://<site>/api/team/status    # 401 (no passcode)
+curl -s -o /dev/null -w "%{http_code}\n" https://<site>/api/team/nope -H "x-team-passcode: <passcode>"  # 404 JSON, not index.html
+netlify logs --source functions --function team-api --since 1h            # no secrets, no unexpected errors
+```
+
+Rollback: delete `TEAM_PASSCODE` and redeploy (every Team Console request is refused; the game is unaffected), or roll back to a deploy from before the function existed (section 4). Revoke the GitHub token and the Anthropic key if access must end immediately.
+
 ## Change log
 
 ### 2026-12-01 — config — initial netlify.toml and runbook (draft)
@@ -101,3 +128,9 @@ Not built for the draft. A small Netlify Function could route Deck of Cards API 
 - What: build settings, Node 22, SPA fallback, asset caching, security headers
 - Rollback: Publish the previous deploy in the UI; revert the commit on `main`
 - Smoke checks: pending first deploy (section 3)
+
+### 2026-12-01 — config — Team Console server side (Functions + Blobs)
+- Deploy ID / URL: none yet (needs Dr. Lee's env vars, then a deploy)
+- What: `netlify/functions/team-api.ts` (+ `_lib/`), Blobs store `team`, `[functions] node_bundler = "esbuild"`, build step that bundles agent definitions; CSP unchanged (`connect-src 'self'` already covers `/api/team/*`)
+- Rollback: delete `TEAM_PASSCODE` and redeploy, or Publish the previous deploy; revert the commit on `main`
+- Smoke checks: pending (see "Team Console" section)

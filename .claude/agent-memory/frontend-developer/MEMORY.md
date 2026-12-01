@@ -15,3 +15,6 @@
 - Radix tooltip opens on programmatic focus; preventDefault in TooltipTrigger onFocus unless `:focus-visible`.
 - Dr. Lee wants late surrender ON by default: `prefs.lateSurrender` (default true) maps to PLAY_DEFAULT_RULES / DEFAULT_RULES; rules swap only at the next deal (`if (s.rules !== rules) s = createRound(rules)`).
 - 5-button action bar: content-sized columns on md+ and no inline kbd below 2xl, or the controls row wraps at 1280 and costs ~84 px of table.
+- Team console (/team, 2026-12): contract docs/architecture/team-console.md; code in src/ui/team (types, api, polling hook, markdown parser, mock) + src/components/team. Mock backend only via `?mock=1` in dev or a VITE_TEAM_MOCK=1 build (check prod dist has no createMockFetch). Screenshot recipe: build mock to scratchpad, `vite preview --outDir`, seed sessionStorage from /team (not /: GameProvider's card-API toast leaks into shots). Import Playwright by absolute path from scratchpad scripts.
+- Responsive duplicates (e.g. status chip shown in two rows) break getByTestId: use getAllByTestId in tests.
+- Harbor shares tests/unit/team/ for backend tests; don't touch his files there.

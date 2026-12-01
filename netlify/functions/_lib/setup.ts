@@ -54,18 +54,21 @@ export async function runSetup(
   const ids = await loadIds(store)
   const report: SetupReport = { ids, created: [], updated: [], unchanged: [] }
 
-  // Lazily list existing agents once, only if some slug has no stored ID.
-  let adoptable: Map<string, ManagedAgent> | undefined
-  async function findExisting(slug: string): Promise<ManagedAgent | undefined> {
-    if (!adoptable) {
-      adoptable = new Map()
-      for (const a of await collect(api.agents.list())) {
-        if (a.archived_at || a.metadata?.app !== METADATA_APP || !a.metadata?.slug) continue
-        const prev = adoptable.get(a.metadata.slug)
-        if (!prev || a.created_at > prev.created_at) adoptable.set(a.metadata.slug, a)
-      }
+  // Lazily list existing agents once, only if some slug has no stored ID. Memoized as a
+  // promise because the specialists sync in parallel.
+  let adoptable: Promise<Map<string, ManagedAgent>> | undefined
+  async function listAdoptable(): Promise<Map<string, ManagedAgent>> {
+    const map = new Map<string, ManagedAgent>()
+    for (const a of await collect(api.agents.list())) {
+      if (a.archived_at || a.metadata?.app !== METADATA_APP || !a.metadata?.slug) continue
+      const prev = map.get(a.metadata.slug)
+      if (!prev || a.created_at > prev.created_at) map.set(a.metadata.slug, a)
     }
-    return adoptable.get(slug)
+    return map
+  }
+  async function findExisting(slug: string): Promise<ManagedAgent | undefined> {
+    adoptable ??= listAdoptable()
+    return (await adoptable).get(slug)
   }
 
   // 1. Environment

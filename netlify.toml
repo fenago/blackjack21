@@ -1,7 +1,9 @@
 # Blackjack21: Vite + React + TypeScript SPA on Netlify
 # Owner: Harbor (netlify-engineer). This file is the single source of truth for
 # build settings. Do not change build settings in the Netlify UI without mirroring
-# them here. No secrets in this file: it is committed. The app needs none.
+# them here. No secrets in this file: it is committed. The game itself needs none;
+# the Team Console (/team) reads ANTHROPIC_API_KEY, GITHUB_TOKEN and TEAM_PASSCODE from
+# Netlify environment variables (docs/ops/team-console-setup.md).
 # Runbook: docs/ops/netlify-runbook.md
 #
 # Rollback for any change to this file: Netlify UI -> Deploys -> open the last
@@ -17,8 +19,15 @@
   NODE_VERSION = "22"
 
 [functions]
-  # Default location, listed explicitly. Empty for the draft (no deck-proxy yet).
+  # Default location, listed explicitly.
+  #  - team-api.ts serves /api/team/* (Team Console). Its `config.path` makes it win over
+  #    the SPA fallback below, so /api/team/* never returns index.html.
+  #  - _lib/ holds shared code (no index.ts there, so Netlify doesn't treat it as a function).
+  #  - Agent definitions are NOT read from disk at runtime: `npm run build` generates
+  #    _lib/agent-definitions.generated.ts from .claude/agents/*.md and esbuild bundles it.
+  #    That is why no `included_files` entry is needed.
   directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 # ---------------------------------------------------------------------------
 # Headers
@@ -40,6 +49,8 @@
 #    as a same-origin file in /assets/ ('self'); blob: covers inline workers.
 #  - style-src 'unsafe-inline': Motion, Tailwind/shadcn and React Bits inject
 #    <style> tags or style attributes.
+#  - connect-src 'self' covers the Team Console's calls to /api/team/* (same origin).
+#    The browser never talks to Anthropic or GitHub directly.
 #  - deckofcardsapi.com: API fetches (connect-src) and card images (img-src).
 #    If the optional deck-proxy function is enabled later, remove it from both.
 [[headers]]

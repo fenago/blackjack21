@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { safeHref } from '@/ui/team/markdown'
 import type { BranchInfo } from '@/ui/team/types'
 
+const BLURB = 'Branches the agents pushed. Each gets a Deploy Preview on Netlify; publishing updates the live site.'
+
 export interface BranchesState {
   branches: BranchInfo[]
   loading: boolean
@@ -116,20 +118,20 @@ export function ChangesPanel({
   const { branches, loading, error, loaded } = state
   return (
     <section className="flex min-h-0 flex-col gap-3" aria-labelledby={showHeading ? 'changes-title' : undefined} aria-label={showHeading ? undefined : 'Changes'} data-testid="changes-panel">
-      <div className="flex items-center justify-between gap-2">
+      <div className={cn('flex justify-between gap-2', showHeading ? 'items-center' : 'items-start')}>
         {showHeading ? (
           <h2 id="changes-title" className="text-headline">
             Changes
           </h2>
         ) : (
-          <span />
+          <p className="text-callout font-normal text-fg-muted">{BLURB}</p>
         )}
-        <Button variant="ghost" size="sm" onClick={onRefresh} disabled={loading} aria-label="Refresh changes">
+        <Button variant="ghost" size="sm" className="shrink-0" onClick={onRefresh} disabled={loading} aria-label="Refresh changes">
           <RefreshCw aria-hidden className={cn('size-4', loading && 'animate-spin')} />
           <span className="hidden sm:inline lg:hidden xl:inline">Refresh</span>
         </Button>
       </div>
-      <p className="text-callout font-normal text-fg-muted">Branches the agents pushed. Each gets a Deploy Preview on Netlify; publishing updates the live site.</p>
+      {showHeading && <p className="text-callout font-normal text-fg-muted">{BLURB}</p>}
       {error && (
         <p role="alert" className="rounded-md bg-border-subtle px-3 py-2 text-callout">
           {error}

@@ -282,7 +282,7 @@ export default function TeamScreen() {
   const st = ev.status
   const working = st === 'running'
   const disabledReason = needsSetup
-    ? 'Set up the team first.'
+    ? 'Finish the team setup above to start chatting.'
     : st === 'budget_reached'
       ? 'This conversation reached its spending cap. Start a new conversation to continue.'
       : st === 'terminated'
@@ -312,7 +312,11 @@ export default function TeamScreen() {
                   <span className="truncate text-footnote text-fg-muted">{isAce ? 'Talks to the whole team' : `${active.title} · 1:1`}</span>
                 </span>
               </div>
-              {st && <StatusChip status={st} />}
+              {st && (
+                <span className="hidden sm:inline-flex">
+                  <StatusChip status={st} />
+                </span>
+              )}
               <div className="ml-auto flex shrink-0 items-center gap-1">
                 <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Choose an agent" onClick={() => setRailOpen(true)}>
                   <Users aria-hidden className="size-5" />
@@ -323,15 +327,20 @@ export default function TeamScreen() {
               </div>
             </div>
             {(current || working) && (
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
+                {st && (
+                  <span className="contents sm:hidden">
+                    <StatusChip status={st} />
+                  </span>
+                )}
                 {current && (
-                  <span className="inline-flex min-w-0 items-center gap-1.5 text-footnote text-fg-muted" data-testid="session-branch">
+                  <span className="order-last inline-flex min-w-0 basis-full items-center gap-1.5 text-footnote text-fg-muted sm:order-none sm:basis-auto" data-testid="session-branch">
                     <GitBranch aria-hidden className="size-3.5 shrink-0" />
                     <span className="sr-only">Branch </span>
                     <code className="truncate font-mono">{current.branch}</code>
                   </span>
                 )}
-                <div className="ml-auto flex items-center gap-1.5">
+                <div className="ml-auto flex shrink-0 items-center gap-1.5">
                   {(working || st === 'requires_action') && (
                     <Button variant="outline" size="sm" onClick={() => void stop()}>
                       <Square aria-hidden className="size-3.5" fill="currentColor" />
@@ -339,9 +348,9 @@ export default function TeamScreen() {
                     </Button>
                   )}
                   {current && (
-                    <Button variant="ghost" size="sm" onClick={newConversation}>
+                    <Button variant="ghost" size="sm" onClick={newConversation} aria-label="New conversation">
                       <MessageSquarePlus aria-hidden className="size-4" />
-                      New conversation
+                      <span className="hidden sm:inline">New conversation</span>
                     </Button>
                   )}
                 </div>

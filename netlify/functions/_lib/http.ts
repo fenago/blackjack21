@@ -54,7 +54,7 @@ export async function readJsonBody(req: Request): Promise<Record<string, unknown
 
 /** IDs we pass back to Anthropic: conservative charset, bounded length. */
 export function assertId(value: unknown, what: string): string {
-  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{3,128}$/.test(value)) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(value)) {
     throw new HttpError(400, `Invalid ${what}`)
   }
   return value
