@@ -255,6 +255,35 @@ describe('late surrender', () => {
     expect(bj.phase).toBe('settled')
     expect(outcomes(bj)).toEqual(['loss'])
   })
+  it('is offered on the first two cards after the peek finds no natural (A or 10 up)', () => {
+    expect(play(['0S', 'AH', '6D', '7C'], [], late).state.legalActions).toEqual(['hit', 'stand', 'double', 'surrender'])
+    expect(play(['0S', 'KH', '6D', '7C'], [], late).state.legalActions).toContain('surrender')
+    const { state } = play(['0S', 'AH', '6D', '7C'], ['surrender'], late, 4)
+    expect(state.result).toMatchObject({ net: -2, wagered: 4 })
+  })
+  it('a dealer natural behind a ten ends the round before surrender: full bet lost', () => {
+    const { state } = play(['0S', 'KH', '6D', 'AC'], [], late, 10)
+    expect(state.phase).toBe('settled')
+    expect(state.result).toMatchObject({ net: -10, dealerBlackjack: true })
+  })
+  it('is offered alongside split on an unsplit pair, and on neither split hand', () => {
+    const s = play(['8S', '0H', '8D', '7C'], [], late).state
+    expect(s.legalActions).toEqual(['hit', 'stand', 'double', 'split', 'surrender'])
+    const a = play(['8S', '0H', '8D', '7C', '3H'], ['split'], late).state
+    expect(a.activeHand).toBe(0)
+    expect(a.legalActions).not.toContain('surrender')
+    const b = play(['8S', '0H', '8D', '7C', '3H', '2C'], ['split', 'stand'], late).state
+    expect(b.activeHand).toBe(1)
+    expect(b.hands[1].cards).toHaveLength(2)
+    expect(b.legalActions).not.toContain('surrender')
+  })
+  it('is never offered vs a natural even without a peek: a surrendered hand then loses the full bet', () => {
+    // dealerPeeks: false is out of scope (rules-spec 10), but the engine must not refund half vs a natural.
+    const { state } = play(['0S', 'AH', '6D', 'KC'], ['surrender'], rules({ surrender: 'late', dealerPeeks: false }), 10)
+    expect(state.result!.dealerBlackjack).toBe(true)
+    expect(outcomes(state)).toEqual(['loss'])
+    expect(state.result!.net).toBe(-10)
+  })
 })
 
 describe('result and helpers', () => {

@@ -1,5 +1,30 @@
 // @vitest-environment node
-import { RULES_PRESETS, DEFAULT_RULES, type HandOutcome } from '@/types'
+import {
+  RULES_PRESETS, DEFAULT_RULES, DEFAULT_PRESET_ID, PLAY_DEFAULT_RULES, PLAY_DEFAULT_PRESET_ID, type HandOutcome,
+} from '@/types'
+import * as engine from '@/engine'
+
+describe('late-surrender preset and Play default', () => {
+  const ls = RULES_PRESETS.find((p) => p.id === '6d-s17-das-ls-32')
+  it('exists in RULES_PRESETS (so the Lab picker lists it) as the default rules plus late surrender', () => {
+    expect(ls).toBeDefined()
+    expect(ls!.rules).toEqual({ ...DEFAULT_RULES, surrender: 'late' })
+    expect(ls!.label).toMatch(/late surrender/i)
+    expect(validateRules(ls!.rules)).toEqual([])
+  })
+  it('PLAY_DEFAULT_RULES is that preset; DEFAULT_RULES and the Lab default stay surrender-off', () => {
+    expect(PLAY_DEFAULT_PRESET_ID).toBe('6d-s17-das-ls-32')
+    expect(PLAY_DEFAULT_RULES).toBe(ls!.rules)
+    expect(DEFAULT_RULES.surrender).toBe('none')
+    expect(DEFAULT_PRESET_ID).toBe('6d-s17-das-32')
+    expect(RULES_PRESETS[0].rules).toBe(DEFAULT_RULES)
+  })
+  it('is re-exported from the engine barrel', () => {
+    expect(engine.PLAY_DEFAULT_RULES).toBeDefined()
+    expect(engine.PLAY_DEFAULT_RULES).toBe(PLAY_DEFAULT_RULES)
+    expect(engine.PLAY_DEFAULT_PRESET_ID).toBe(PLAY_DEFAULT_PRESET_ID)
+  })
+})
 import { canDoubleValue, chartIdFor, dealerShouldHit, handValue, payout, validateRules } from '@/engine'
 import { cards } from '@/shoe'
 import { rules } from '../helpers'

@@ -77,6 +77,14 @@ describe('runSimulation', () => {
     expect(JSON.parse(JSON.stringify(r))).toEqual(r) // structured-clone safe plain data
   })
 
+  it('basic-flat surrenders only under late surrender, about 2-6% of rounds', () => {
+    const off = runSimulation(cfg({ hands: 50_000 })).perStrategy[0]
+    const on = runSimulation(cfg({ hands: 50_000, rules: { ...DEFAULT_RULES, surrender: 'late' } })).perStrategy[0]
+    expect(off.outcomes.surrenders).toBe(0)
+    expect(on.outcomes.surrenders).toBeGreaterThan(50_000 * 0.02) // ~3-4% of rounds (15/16 v 9-A)
+    expect(on.outcomes.surrenders).toBeLessThan(50_000 * 0.06)
+  })
+
   it('I-2: Mimic never doubles or splits; I-3: Never Bust never busts', () => {
     const r = runSimulation(cfg({ strategyIds: ['mimic-dealer', 'never-bust'], hands: 50_000 }))
     const [mimic, nb] = r.perStrategy

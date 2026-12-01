@@ -80,6 +80,42 @@ describe('playing rules', () => {
     expect(b.decide(ctxOf(['5S', 'AH', '6D', '9C']))).toBe('hit') // 11 v A, S17
     expect(b.decide(ctxOf(['5S', 'AH', '6D', '9C'], rules({ dealerHitsSoft17: true })))).toBe('double') // H17
   })
+
+  describe('basic strategy uses Rh/Rs/Rp only when late surrender is allowed', () => {
+    const b = getStrategy('basic-flat')
+    const ls = rules({ surrender: 'late' })
+    const lsH17 = rules({ surrender: 'late', dealerHitsSoft17: true })
+    const h17 = rules({ dealerHitsSoft17: true })
+    it.each([
+      // [cards, rules, expected, note]
+      [['0S', '0H', '6D', '7C'], ls, 'surrender', 'S17 16 v 10 Rh'],
+      [['0S', '9H', '6D', '7C'], ls, 'surrender', 'S17 16 v 9 Rh'],
+      [['0S', 'AH', '6D', '7C'], ls, 'surrender', 'S17 16 v A Rh'],
+      [['0S', '0H', '5D', '7C'], ls, 'surrender', 'S17 15 v 10 Rh'],
+      [['0S', 'AH', '5D', '7C'], ls, 'hit', 'S17 15 v A is H'],
+      [['8S', '0H', '8D', '7C'], ls, 'split', 'S17 8,8 v 10 is P, not surrender'],
+      [['8S', 'AH', '8D', '7C'], ls, 'split', 'S17 8,8 v A is P'],
+      [['0S', 'AH', '7D', '7C'], lsH17, 'surrender', 'H17 17 v A Rs'],
+      [['0S', 'AH', '5D', '7C'], lsH17, 'surrender', 'H17 15 v A Rh'],
+      [['8S', 'AH', '8D', '7C'], lsH17, 'surrender', 'H17 8,8 v A Rp'],
+      [['0S', '0H', '6D', '7C'], rules(), 'hit', 'no LS: Rh -> H'],
+      [['0S', 'AH', '7D', '7C'], h17, 'stand', 'no LS: Rs -> S'],
+      [['8S', 'AH', '8D', '7C'], h17, 'split', 'no LS: Rp -> P'],
+    ] as const)('%j -> %s (%s)', (codes, r, expected) => {
+      expect(b.decide(ctxOf([...codes], r))).toBe(expected)
+    })
+    it('collapses Rh to hit after a hit (3-card 16 v 10)', () => {
+      const s = play(['0S', '0H', '4D', '7C', '2H'], ['hit'], ls).state
+      expect(s.hands[0].total).toBe(16)
+      expect(b.decide(decisionContext(s)!)).toBe('hit')
+    })
+    it('collapses Rh to hit on a split hand (8,8 v 10 after split, no resplit room)', () => {
+      const s = play(['8S', '0H', '8D', '7C', '8H'], ['split'], rules({ surrender: 'late', maxSplitHands: 2 })).state
+      const ctx = decisionContext(s)!
+      expect(ctx.hand).toMatchObject({ total: 16, fromSplit: true, canSplit: false, canSurrender: false })
+      expect(b.decide(ctx)).toBe('hit')
+    })
+  })
 })
 
 describe('invariants on identical seeded shoes', () => {

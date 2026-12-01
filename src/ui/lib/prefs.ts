@@ -15,6 +15,8 @@ export interface UiPreferences extends Preferences {
   transparency: MotionPreference
   /** Settings "Table ambience" (Aurora). On by default; only mounts in dark theme without reduced motion. */
   ambience: boolean
+  /** Play table "Late surrender" (Dr. Lee 2026-12-01: on by default). Applies from the next hand. */
+  lateSurrender: boolean
 }
 
 export const DEFAULT_UI_PREFERENCES: UiPreferences = {
@@ -23,6 +25,7 @@ export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   coachPanelOpen: false,
   transparency: 'system',
   ambience: true,
+  lateSurrender: true,
 }
 
 /** Resolve the theme attribute ("Match system" resolved in JS, attribute always set). */

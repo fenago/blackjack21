@@ -17,7 +17,7 @@ const ROW: Record<HandOutcome, { title: string; Icon: typeof CircleCheck; tone: 
   push: { title: 'Push', Icon: Equal, tone: 'muted' },
   loss: { title: 'Dealer wins', Icon: CircleMinus, tone: 'muted' },
   bust: { title: 'Bust', Icon: CircleSlash, tone: 'muted' },
-  surrender: { title: 'Surrendered', Icon: Flag, tone: 'muted' },
+  surrender: { title: 'Surrendered:', Icon: Flag, tone: 'muted' },
 }
 
 /**
@@ -45,7 +45,7 @@ export function BannerZone() {
     const Icon = row?.Icon ?? (res.net > 0 ? CircleCheck : res.net < 0 ? CircleMinus : Equal)
     const tone = row?.tone ?? (res.net > 0 ? 'success' : 'muted')
     const amount =
-      outcome === 'push' ? 'Bet returned' : outcome === 'surrender' ? 'Half bet returned' : single ? fmtSignedInt(single.net ?? 0) : `Net ${fmtSignedInt(res.net)}`
+      outcome === 'push' ? 'Bet returned' : outcome === 'surrender' ? 'half your bet returned.' : single ? fmtSignedInt(single.net ?? 0) : `Net ${fmtSignedInt(res.net)}`
     content = (
       <motion.div
         key="banner"

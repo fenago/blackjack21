@@ -41,8 +41,10 @@ const VIEWPORTS = [
  *  - seed 21: dealer 8 + hole, player 8,8 -> Split
  * `deal-first-visit` keeps the first-visit intro open (what Dr. Lee saw on first load).
  */
-const SCENARIOS: { name: string; seed: number; keepIntro?: boolean; play: (p: Page) => Promise<void> }[] = [
+const SCENARIOS: { name: string; seed: number; keepIntro?: boolean; surrenderOff?: boolean; play: (p: Page) => Promise<void> }[] = [
   { name: 'deal', seed: 1, play: async (_p: Page) => {} },
+  // Late-surrender switch off (stored pref): Surrender must be hidden (RC-08).
+  { name: 'deal-surrender-off', seed: 1, surrenderOff: true, play: async (_p: Page) => {} },
   // Dr. Lee's first look: the first-visit intro is still open (it pushes the table down).
   { name: 'deal-first-visit', seed: 1, keepIntro: true, play: async (_p: Page) => {} },
   {
@@ -280,6 +282,14 @@ for (const vp of VIEWPORTS) {
         const tag = `${vp.name}-${sc.name}`
 
         await routeCardImages(page)
+        if (sc.surrenderOff) {
+          await page.addInitScript(() => {
+            const k = 'bj21.prefs.v1'
+            let prev: Record<string, unknown> = {}
+            try { prev = JSON.parse(localStorage.getItem(k) ?? '{}') } catch { /* fresh */ }
+            localStorage.setItem(k, JSON.stringify({ ...prev, lateSurrender: false }))
+          })
+        }
         await page.goto(`/?shoe=local&seed=${sc.seed}`)
         // Returning-player state: dismiss the first-visit intro like a player would.
         const gotIt = page.getByRole('button', { name: 'Got it' })
@@ -343,9 +353,11 @@ for (const vp of VIEWPORTS) {
         record('RC-07', 'No card element intersects the header', !!headerRect && overHeader.length === 0,
           `header=${JSON.stringify(headerRect && { y: headerRect.y, h: headerRect.height })}; offenders: ${overHeader.map((c) => `${c.what}@y=${Math.round(c.y)}`).join(', ') || 'none'}`)
 
-        // RC-08: Surrender is not rendered (default rules: surrender 'none')
-        const surrender = await page.getByRole('button', { name: /surrender/i }).count()
-        record('RC-08', 'Surrender not rendered when rules disallow it', surrender === 0, `surrender buttons rendered: ${surrender}`)
+        // RC-08: Dr. Lee's decision (2026-12-01): late surrender is offered at the Play table. Surrender is
+        // visible when the "Late surrender" switch is on (default) and hidden when it is off.
+        const surrender = await page.getByRole('group', { name: 'Actions' }).getByRole('button', { name: /surrender/i }).count()
+        const wantSurrender = sc.surrenderOff ? 0 : 1
+        record('RC-08', `Surrender ${wantSurrender ? 'visible (switch on)' : 'hidden (switch off)'}`, surrender === wantSurrender, `surrender buttons rendered: ${surrender}`)
 
         // Close-up of the table hands for human review
         const area = await page.evaluate(() => {

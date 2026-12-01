@@ -7,7 +7,8 @@ Maintained by Ace (orchestrator). Each item: question, options, recommendation. 
 - **Options:** (a) never offered, always declined; (b) offered as a prompt; (c) offered only when coach/count is on.
 - **Recommendation:** (a). Matches approved scope; Vance records it in the rules spec. Insurance UI goes to Later.
 
-## D2. Surrender in the presets (raised by Morgan)
+## D2. Surrender in the presets (raised by Morgan) - RESOLVED
+- **Resolution (2026-12-01):** Dr. Lee: yes, offer surrender (late). Play table defaults to late surrender on (Settings toggle turns it off); the Lab adds preset `6d-s17-das-ls-32` (6D S17 DAS LS 3:2, house edge approx. 0.33%); Lab default stays `6d-s17-das-32`. Spec: docs/strategy/rules-spec.md section 5a.
 - **Question:** The default rules have no surrender, but scope lists Surrender "when the rules allow". Should any preset allow it?
 - **Options:** (a) none of the 3 presets allow surrender; button logic is built but stays hidden; (b) H17 variant includes late surrender (common pairing in real casinos); (c) add a late-surrender toggle.
 - **Recommendation:** (b) if Vance agrees it is a realistic pairing, so surrender is demoable; otherwise (a). Toggle (c) is a Could.
@@ -37,4 +38,4 @@ Maintained by Ace (orchestrator). Each item: question, options, recommendation. 
 - **Reduce transparency:** offered as a Settings toggle.
 - **Pop-ups:** one blurred pop-up at a time; toasts wait for the result banner.
 - **Stats:** house edge shown as a positive % (the house's advantage); EV per hand shown signed from the player's view.
-- **Surrender (D2):** no draft preset allows surrender, so the Surrender button stays hidden. A late-surrender preset can be added later.
+- **Surrender (D2):** superseded, resolved above (late surrender on by default in Play; Lab preset `6d-s17-das-ls-32`).
