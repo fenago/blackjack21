@@ -1,0 +1,7 @@
+{
+  "_request": "GET https://deckofcardsapi.com/api/deck/new/shuffle/?deck_count=1  (from official docs)",
+  "success": true,
+  "deck_id": "3p40paa87x90",
+  "shuffled": true,
+  "remaining": 52
+}

@@ -1,0 +1,11 @@
+{
+  "_request": "GET https://deckofcardsapi.com/api/deck/new/draw/?count=3  (captured 2026-12-01, HTTP 200)",
+  "success": true,
+  "deck_id": "4r75vkqe37yn",
+  "cards": [
+    {"code": "KS", "image": "https://deckofcardsapi.com/static/img/KS.png", "images": {"svg": "https://deckofcardsapi.com/static/img/KS.svg", "png": "https://deckofcardsapi.com/static/img/KS.png"}, "value": "KING", "suit": "SPADES"},
+    {"code": "2H", "image": "https://deckofcardsapi.com/static/img/2H.png", "images": {"svg": "https://deckofcardsapi.com/static/img/2H.svg", "png": "https://deckofcardsapi.com/static/img/2H.png"}, "value": "2", "suit": "HEARTS"},
+    {"code": "AC", "image": "https://deckofcardsapi.com/static/img/AC.png", "images": {"svg": "https://deckofcardsapi.com/static/img/AC.svg", "png": "https://deckofcardsapi.com/static/img/AC.png"}, "value": "ACE", "suit": "CLUBS"}
+  ],
+  "remaining": 49
+}
