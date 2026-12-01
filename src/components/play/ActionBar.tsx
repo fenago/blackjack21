@@ -93,7 +93,7 @@ export function ActionBar() {
           )}
         </div>
       ) : (
-        <div className={cn('grid gap-2', shown.length === 5 ? 'grid-cols-5' : 'grid-cols-4')} role="group" aria-label="Actions">
+        <div className={cn('grid gap-2', shown.length === 5 ? 'grid-cols-5 md:grid-cols-[repeat(5,minmax(88px,auto))]' : 'grid-cols-4')} role="group" aria-label="Actions">
           {shown.map(({ action, label, key, Icon }) => {
             const reason = disabledReason(action, g)
             const enabled = reason === null
@@ -127,7 +127,8 @@ export function ActionBar() {
                       {label}
                       <span className="sr-only">{sub}</span>
                     </span>
-                    <kbd className="kbd hidden lg:inline-grid" aria-hidden>
+                    {/* 5 buttons + kbd would wrap the controls row at 1280 and cost table height; the shortcut stays in the tooltip. */}
+                    <kbd className={cn('kbd hidden', shown.length === 5 ? '2xl:inline-grid' : 'lg:inline-grid')} aria-hidden>
                       {key}
                     </kbd>
                     {isBest && (

@@ -175,7 +175,7 @@ export const DEFAULT_RULES: RulesConfig = {
 };
 
 /** Ids of the built-in rule presets (docs/strategy/rules-spec.md section 1). */
-export type RulesPresetId = '6d-s17-das-32' | '6d-h17-das-32' | '6d-s17-das-65';
+export type RulesPresetId = '6d-s17-das-32' | '6d-h17-das-32' | '6d-s17-das-65' | '6d-s17-das-ls-32';
 
 /** A named rule set for pickers. `label` and `description` are user-facing copy (Juni may refine). */
 export interface RulesPreset {
@@ -190,10 +190,20 @@ export const RULES_PRESETS: readonly RulesPreset[] = [
   { id: '6d-s17-das-32', label: '6 decks, S17, 3:2 (default)', description: 'Dealer stands on soft 17, double after split, blackjack pays 3:2.', rules: DEFAULT_RULES },
   { id: '6d-h17-das-32', label: '6 decks, H17, 3:2', description: 'Dealer hits soft 17. Slightly worse for the player.', rules: { ...DEFAULT_RULES, dealerHitsSoft17: true } },
   { id: '6d-s17-das-65', label: '6 decks, S17, 6:5', description: 'Default rules but blackjack pays only 6:5. Much worse for the player.', rules: { ...DEFAULT_RULES, blackjackPays: 1.2 } },
+  { id: '6d-s17-das-ls-32', label: '6 decks, S17, late surrender, 3:2', description: 'Default rules plus late surrender: give up half your bet on your first two cards, after the dealer checks for blackjack. Slightly better for the player.', rules: { ...DEFAULT_RULES, surrender: 'late' } },
 ];
 
 /** Default preset id. */
 export const DEFAULT_PRESET_ID: RulesPresetId = '6d-s17-das-32';
+
+/**
+ * Play-table default (Dr. Lee, 2026-12-01): surrender on. The Lab, benchmarks and DEFAULT_RULES
+ * keep surrender off ('6d-s17-das-32'); Play starts on the late-surrender preset.
+ */
+export const PLAY_DEFAULT_PRESET_ID: RulesPresetId = '6d-s17-das-ls-32';
+
+/** Rules of the Play-table default preset (= RULES_PRESETS entry '6d-s17-das-ls-32'). */
+export const PLAY_DEFAULT_RULES: RulesConfig = RULES_PRESETS.find((p) => p.id === PLAY_DEFAULT_PRESET_ID)!.rules;
 
 /** Table betting limits in units. Martingale stops doubling at `max`. */
 export interface TableLimits {

@@ -47,7 +47,7 @@
       "id": "RC-06",
       "check": "Every action button fully in viewport and not covered",
       "pass": true,
-      "detail": "4 buttons OK: Hit H, Stand S, Double (bet 20) D, Split P"
+      "detail": "5 buttons OK: Hit, Stand, Double (bet 20), Split, Surrender"
     },
     {
       "id": "RC-07",
@@ -57,9 +57,9 @@
     },
     {
       "id": "RC-08",
-      "check": "Surrender not rendered when rules disallow it",
+      "check": "Surrender visible (switch on)",
       "pass": true,
-      "detail": "surrender buttons rendered: 0"
+      "detail": "surrender buttons rendered: 1"
     }
   ],
   "cards": [

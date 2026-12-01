@@ -32,6 +32,13 @@ export function threadLabel(e: TeamEvent): string {
   return e.agent ? `${e.agent} → ${text}` : text
 }
 
+/** First line only, capped, and never a stack trace. */
+export function friendlyError(text: string | undefined): string {
+  const first = (text ?? '').trim().split('\n')[0].trim()
+  if (!first || /\bat\s+\S+\s*\(|^\s*at\s/.test(first)) return 'The agent hit an error. Try again, or start a new conversation.'
+  return first.length > 240 ? `${first.slice(0, 237)}…` : first
+}
+
 export function groupEvents(events: TeamEvent[]): TranscriptItem[] {
   const items: TranscriptItem[] = []
   let group: Extract<TranscriptItem, { type: 'activity' }> | null = null
@@ -75,7 +82,7 @@ export function groupEvents(events: TeamEvent[]): TranscriptItem[] {
         break
       case 'error':
         close()
-        items.push({ type: 'error', id: e.id, text: e.text?.trim() || 'The agent hit an error.' })
+        items.push({ type: 'error', id: e.id, text: friendlyError(e.text) })
         break
     }
   }

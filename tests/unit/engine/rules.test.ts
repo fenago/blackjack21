@@ -4,6 +4,10 @@ import {
 } from '@/types'
 import * as engine from '@/engine'
 
+import { canDoubleValue, chartIdFor, dealerShouldHit, handValue, payout, validateRules } from '@/engine'
+import { cards } from '@/shoe'
+import { rules } from '../helpers'
+
 describe('late-surrender preset and Play default', () => {
   const ls = RULES_PRESETS.find((p) => p.id === '6d-s17-das-ls-32')
   it('exists in RULES_PRESETS (so the Lab picker lists it) as the default rules plus late surrender', () => {
@@ -25,9 +29,6 @@ describe('late-surrender preset and Play default', () => {
     expect(engine.PLAY_DEFAULT_PRESET_ID).toBe(PLAY_DEFAULT_PRESET_ID)
   })
 })
-import { canDoubleValue, chartIdFor, dealerShouldHit, handValue, payout, validateRules } from '@/engine'
-import { cards } from '@/shoe'
-import { rules } from '../helpers'
 
 describe('payout', () => {
   const r32 = rules()

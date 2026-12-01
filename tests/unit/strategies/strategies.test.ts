@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { BetContext, RoundContext } from '@/types'
+import type { Action, BetContext, RoundContext, RulesConfig } from '@/types'
 import { BUILTIN_STRATEGY_IDS, DEFAULT_LIMITS, DEFAULT_RULES, NO_COUNT } from '@/types'
 import { HiLoCounter, decisionContext } from '@/engine'
 import { LocalShoe } from '@/shoe'
@@ -86,23 +86,24 @@ describe('playing rules', () => {
     const ls = rules({ surrender: 'late' })
     const lsH17 = rules({ surrender: 'late', dealerHitsSoft17: true })
     const h17 = rules({ dealerHitsSoft17: true })
-    it.each([
-      // [cards, rules, expected, note]
-      [['0S', '0H', '6D', '7C'], ls, 'surrender', 'S17 16 v 10 Rh'],
-      [['0S', '9H', '6D', '7C'], ls, 'surrender', 'S17 16 v 9 Rh'],
-      [['0S', 'AH', '6D', '7C'], ls, 'surrender', 'S17 16 v A Rh'],
-      [['0S', '0H', '5D', '7C'], ls, 'surrender', 'S17 15 v 10 Rh'],
-      [['0S', 'AH', '5D', '7C'], ls, 'hit', 'S17 15 v A is H'],
-      [['8S', '0H', '8D', '7C'], ls, 'split', 'S17 8,8 v 10 is P, not surrender'],
-      [['8S', 'AH', '8D', '7C'], ls, 'split', 'S17 8,8 v A is P'],
-      [['0S', 'AH', '7D', '7C'], lsH17, 'surrender', 'H17 17 v A Rs'],
-      [['0S', 'AH', '5D', '7C'], lsH17, 'surrender', 'H17 15 v A Rh'],
-      [['8S', 'AH', '8D', '7C'], lsH17, 'surrender', 'H17 8,8 v A Rp'],
-      [['0S', '0H', '6D', '7C'], rules(), 'hit', 'no LS: Rh -> H'],
-      [['0S', 'AH', '7D', '7C'], h17, 'stand', 'no LS: Rs -> S'],
-      [['8S', 'AH', '8D', '7C'], h17, 'split', 'no LS: Rp -> P'],
-    ] as const)('%j -> %s (%s)', (codes, r, expected) => {
-      expect(b.decide(ctxOf([...codes], r))).toBe(expected)
+    const cases: [string, string[], RulesConfig, Action][] = [
+      // [note, cards, rules, expected]
+      ['S17 16 v 10 Rh', ['0S', '0H', '6D', '7C'], ls, 'surrender'],
+      ['S17 16 v 9 Rh', ['0S', '9H', '6D', '7C'], ls, 'surrender'],
+      ['S17 16 v A Rh', ['0S', 'AH', '6D', '7C'], ls, 'surrender'],
+      ['S17 15 v 10 Rh', ['0S', '0H', '5D', '7C'], ls, 'surrender'],
+      ['S17 15 v A is H', ['0S', 'AH', '5D', '7C'], ls, 'hit'],
+      ['S17 8,8 v 10 is P, not surrender', ['8S', '0H', '8D', '7C'], ls, 'split'],
+      ['S17 8,8 v A is P', ['8S', 'AH', '8D', '7C'], ls, 'split'],
+      ['H17 17 v A Rs', ['0S', 'AH', '7D', '7C'], lsH17, 'surrender'],
+      ['H17 15 v A Rh', ['0S', 'AH', '5D', '7C'], lsH17, 'surrender'],
+      ['H17 8,8 v A Rp', ['8S', 'AH', '8D', '7C'], lsH17, 'surrender'],
+      ['no LS: Rh -> H', ['0S', '0H', '6D', '7C'], rules(), 'hit'],
+      ['no LS: Rs -> S', ['0S', 'AH', '7D', '7C'], h17, 'stand'],
+      ['no LS: Rp -> P', ['8S', 'AH', '8D', '7C'], h17, 'split'],
+    ]
+    it.each(cases)('%s', (_note, codes, r, expected) => {
+      expect(b.decide(ctxOf(codes, r))).toBe(expected)
     })
     it('collapses Rh to hit after a hit (3-card 16 v 10)', () => {
       const s = play(['0S', '0H', '4D', '7C', '2H'], ['hit'], ls).state

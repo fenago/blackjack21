@@ -15,9 +15,17 @@
 - decisionContext returns null when no decision is pending (flagged to Kai/Nova).
 - Bankroll affordability: `affordableActions(state, bankrollAtRoundStart)`; engine legalActions stay rules-only.
 
+- Play table default = late surrender ON (Dr. Lee, 2026-12-01): PLAY_DEFAULT_RULES / PLAY_DEFAULT_PRESET_ID ('6d-s17-das-ls-32') in src/types. DEFAULT_RULES, DEFAULT_PRESET_ID, Lab and benchmarks stay surrender-off.
+- settle(): a surrendered hand vs a dealer natural loses the full bet (only reachable with dealerPeeks:false).
+
 ## Results to remember (10M rounds, seed 21)
 - basic S17 0.433% (bench 0.40), H17 0.562% (0.62), 6:5 1.840% (1.79), never-bust 3.94% (3.91), mimic 5.69% (5.48, upper part of tolerance; SD 0.978 below Vance's 1.00-1.10 estimate), hilo-1-8 +0.385%/round, avg bet 1.456, SD 2.284.
 
+- basic-flat LS (PLAY_DEFAULT_RULES), 10M, seed 24: HE 0.330% +/- 0.071%, SD 1.1411, surrender rate 4.47%.
+
 ## Pitfalls
+- Surrender breaks seed pairing inside a shoe (card consumption differs): never assert LS net > no-LS net at small n.
+- `it.each([...] as const)` with fewer callback params than tuple length fails tsc; type the table explicitly.
+- Other agents edit netlify/ concurrently; a tsc -b failure there may not be yours: check per-project tsc.
 - Check chart cells before writing expectations: 16 v 10 is 'Rh' (collapses to hit), not 'H'.
 - Rigged-shoe tests: count dealer draws carefully (dealer 16 must draw; give it a card).

@@ -41,7 +41,7 @@
       "id": "RC-05",
       "check": "Dealer label fully in viewport, on top, not under header",
       "pass": true,
-      "detail": "[{\"label\":\"Dealer · Shows 10\",\"rect\":{\"x\":769,\"y\":156,\"w\":119,\"h\":20},\"viewport\":{\"w\":2000,\"h\":1125},\"inViewport\":true,\"onTop\":true,\"headerOverlap\":false,\"coveredBy\":\"\"}]"
+      "detail": "[{\"label\":\"Dealer · Shows 10\",\"rect\":{\"x\":769,\"y\":198,\"w\":119,\"h\":20},\"viewport\":{\"w\":2000,\"h\":1125},\"inViewport\":true,\"onTop\":true,\"headerOverlap\":false,\"coveredBy\":\"\"}]"
     },
     {
       "id": "RC-06",
@@ -69,7 +69,7 @@
       "group": "Dealer",
       "rect": {
         "x": 546.4678344726562,
-        "y": 194.3456573486328,
+        "y": 236.3456573486328,
         "width": 169.9080810546875,
         "height": 232.05870056152344
       },
@@ -92,7 +92,7 @@
       "group": "Dealer",
       "rect": {
         "x": 636.6553344726562,
-        "y": 194.3456573486328,
+        "y": 236.3456573486328,
         "width": 169.9080810546875,
         "height": 232.05870056152344
       },
@@ -115,7 +115,7 @@
       "group": "player-hand",
       "rect": {
         "x": 554.8115844726562,
-        "y": 564.1893920898438,
+        "y": 606.1893920898438,
         "width": 169.9080810546875,
         "height": 232.0587158203125
       },
@@ -138,7 +138,7 @@
       "group": "player-hand",
       "rect": {
         "x": 644.9990844726562,
-        "y": 564.1893920898438,
+        "y": 606.1893920898438,
         "width": 169.9080810546875,
         "height": 232.0587158203125
       },

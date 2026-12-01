@@ -139,3 +139,44 @@
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
 }
+
+/* --------------------------------------------------------------------------
+   Team Console (/team). Persona colours map onto existing tokens (no new hex);
+   Lumen: please confirm or replace with dedicated --persona-* tokens.
+   -------------------------------------------------------------------------- */
+:root {
+  --persona-purple: var(--chart-3);
+  --persona-blue: var(--chart-1);
+  --persona-orange: var(--chart-2);
+  --persona-cyan: var(--chart-4);
+  --persona-green: var(--success);
+  --persona-red: var(--danger);
+  --persona-yellow: var(--warning);
+  --persona-pink: color-mix(in oklab, var(--chart-3) 45%, var(--danger));
+  --persona-neutral: var(--text-secondary);
+}
+
+@layer components {
+  /* Fit the console to the viewport so only the transcript scrolls (phone: nav 48 + tab bar). */
+  .team-fit { height: calc(100dvh - 48px - var(--tabbar-h) - env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) { .team-fit { height: calc(100dvh - var(--nav-h)); } }
+
+  .persona-dot { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 999px; background: var(--persona, var(--persona-neutral)); box-shadow: 0 0 0 2px var(--border-subtle); }
+
+  .md { overflow-wrap: anywhere; }
+  .md-code-inline {
+    font-family: var(--font-stack-mono); font-size: 0.875em;
+    padding: 1px 5px; border-radius: 6px; background: var(--border-subtle);
+  }
+  .md-code-block {
+    font: 400 var(--fs-footnote) / 1.5 var(--font-stack-mono);
+    background: var(--surface-solid); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+    padding: 8px 12px; overflow-x: auto; white-space: pre; color: var(--text-primary);
+  }
+
+  .team-input {
+    background: var(--surface-solid); color: var(--text-primary);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  }
+  .team-input::placeholder { color: var(--text-tertiary); }
+}
