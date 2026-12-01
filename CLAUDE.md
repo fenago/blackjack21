@@ -49,6 +49,12 @@ React + TypeScript + Vite · Tailwind CSS + shadcn/ui · 21st.dev + React Bits c
 - `RulesConfig` default: 6 decks, dealer stands on soft 17, double after split, double any two, no surrender, blackjack pays 3:2, dealer peeks, split to 4 hands, no resplitting aces, 75% penetration.
 - `Strategy` = `{id, name, decide(ctx), bet(ctx)}`.
 
+## Testability contracts (Vera relies on these; Kai, Dex and Nova must provide them)
+- `?shoe=local&seed=<n>` URL parameter: the Play screen deals from a seeded `LocalShoe` so end-to-end tests are repeatable.
+- The simulation worker's `done` message includes `elapsedMs`.
+- Animated elements expose `data-motion-state` (e.g. `idle`, `running`, `done`) so motion QA can measure them.
+- Shared QA report template: `.claude/skills/e2e-testing/qa-report-template.md`.
+
 ## Ground rules for every agent
 1. Before a task, read `knowledge/_shared/` and your own `knowledge/<slug>/` folder, then your agent memory.
 2. Vance's specs and charts are the source of truth for blackjack; Kai's interfaces are the contract for code.

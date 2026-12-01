@@ -40,7 +40,7 @@ export const pairRank = (cards: readonly Card[]): string | null => {   // 'A','2
 - Ten-value cards (T/J/Q/K) are one rank for pairs and for lookup key `"10"`.
 - Natural blackjack requires two cards and **not** a split hand (`fromSplit` flag lives on the hand object).
 - Dealer soft 17 check: `v.total === 17 && v.soft`.
-- Strategy lookup key: `pairs[pairRank]` if splittable and splits remain, else `soft[total]` if soft (total 13–21; soft 12 = A,A → look up as pair or hard? A,A unsplittable → soft 12 → treat as hard 12 row? No: chart rule says hit; use `hard['12']` only if soft-12 row missing — our charts have no soft 12, so **hit A,A that cannot be split**), else `hard[max(total,5)]`.
+- Strategy lookup key (order matters): `pairs[pairRank]` if splittable and splits remain → else `soft[total]` if soft and total ≥ 13 → else `hard[max(total, 5)]`. Soft 12 (A,A that can no longer be split) has no chart row: **always hit** (Wizard of Odds: hit, except double vs 6 when drawing to split aces is allowed — not in our rules).
 
 ## Test table (minimum — Vera extends it)
 
