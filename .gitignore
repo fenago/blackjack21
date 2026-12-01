@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+*.local
+
+# Test output
+test-results
+playwright-report
+blob-report
+playwright/.cache
+coverage
+
+# Netlify
+.netlify
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?

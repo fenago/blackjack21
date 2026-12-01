@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "ignorePatterns": ["dist", "node_modules", "src/components/reactbits", "src/components/21st"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  },
+  "overrides": [
+    {
+      "files": ["src/engine/**", "src/shoe/LocalShoe.ts", "src/shoe/rng.ts", "src/strategies/**", "src/sim/runner.ts", "src/sim/stats.ts"],
+      "rules": {
+        "no-restricted-globals": ["error", "window", "document", "fetch", "localStorage", "setTimeout"],
+        "no-restricted-properties": ["error", { "object": "Math", "property": "random", "message": "Use the seeded RNG from src/shoe/rng.ts" }, { "object": "Date", "property": "now", "message": "Inject a clock" }]
+      }
+    }
+  ]
+}

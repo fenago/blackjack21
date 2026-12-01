@@ -1,0 +1,180 @@
+{
+  "id": "draft-strategies",
+  "version": 1,
+  "owner": "Vance (blackjack-strategist)",
+  "status": "first draft",
+  "disclaimer": "Educational simulator only. Nothing here is advice for real-money gambling.",
+  "spec": "docs/strategy/rules-spec.md (rule semantics), docs/strategy/benchmarks.md (expected results)",
+  "units": "All bets and results are in base units (1 unit = the strategy's baseUnit). Result of a round = net win/loss summed over every hand of the round, including doubles and splits.",
+  "common": {
+    "insurance": "always decline (draft: insurance and even money are not offered at all, see rules-spec section 6)",
+    "chartByRules": {
+      "dealerHitsSoft17=false": "data/strategy/multi-deck-s17-das.json",
+      "dealerHitsSoft17=true": "data/strategy/multi-deck-h17-das.json",
+      "note": "blackjackPays (3:2 vs 6:5) does not change any playing decision; the 6:5 preset uses the S17 chart."
+    },
+    "chartLookup": {
+      "order": [
+        "1. pairs table, if the hand is exactly two cards of equal rank (all 10-values equal) and a split is still allowed (hand count < maxSplitHands, not a split-aces hand when resplitAces=false, bankroll covers the extra stake)",
+        "2. soft table, if the hand is soft (an ace counted as 11 without busting)",
+        "3. hard table; hard 4 (only reachable as 2,2 when split is not allowed) uses row 5"
+      ],
+      "softTotalsBelow13": "soft 12 (A,A that cannot be split) is not in the chart: hit",
+      "collapse": {
+        "D": "double if allowed (first two cards of the hand, doubleOn permits the total, split hand only if DAS, bankroll covers), else H",
+        "Ds": "double if allowed, else S",
+        "P": "split if allowed, else play the hand from the soft/hard table",
+        "Ph": "split if allowed AND doubleAfterSplit=true, else H",
+        "Rh": "late surrender if allowed (surrender='late', first two cards, not a split hand), else H",
+        "Rs": "late surrender if allowed, else S",
+        "Rp": "late surrender if allowed, else P (then the P rule)"
+      },
+      "splitAces": "split aces get exactly one card and no further action (hitSplitAces=false); the chart is not consulted for them",
+      "source": ".claude/skills/basic-strategy-tables (Wizard of Odds 4-8 deck strategy and H17 modifications)"
+    }
+  },
+  "strategies": [
+    {
+      "id": "basic-flat",
+      "name": "Basic Strategy (flat bet)",
+      "play": {
+        "type": "chart",
+        "chart": "common.chartByRules",
+        "deviations": "none"
+      },
+      "bet": {
+        "type": "flat",
+        "units": 1
+      },
+      "params": {
+        "baseUnit": { "default": 1 }
+      },
+      "notes": "Baseline for every comparison. Total-dependent chart (no composition-dependent exceptions)."
+    },
+    {
+      "id": "hilo-1-8",
+      "name": "Hi-Lo count, 1-8 spread",
+      "play": {
+        "type": "chart",
+        "chart": "common.chartByRules",
+        "deviations": "none in the draft (Illustrious 18 / Fab 4 come later via data/strategy/deviations-hilo-s17.json)",
+        "insurance": "decline (the Hi-Lo insurance index TC >= +3 is a deviation; not in the draft)"
+      },
+      "count": {
+        "system": "hilo",
+        "tags": { "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "7": 0, "8": 0, "9": 0, "10": -1, "J": -1, "Q": -1, "K": -1, "A": -1 },
+        "tagsByCodeChar": { "2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "7": 0, "8": 0, "9": 0, "0": -1, "J": -1, "Q": -1, "K": -1, "A": -1 },
+        "tagSumPerDeck": 0,
+        "balanced": true,
+        "initialRunningCount": 0,
+        "resetOn": "reshuffle (running count back to 0 when a new shoe starts)",
+        "cardsCounted": "every card once it is face up: player cards, dealer upcard, dealer hole card when it is revealed (at the dealer's turn, or at settlement when the round ends early - in the simulator the hole card is always counted before the next bet). Burn cards: none in the draft (burn is off).",
+        "trueCount": {
+          "formula": "TC = RC / decksRemaining",
+          "decksRemaining": "cardsRemainingInShoe / 52, exact (deckEstimation: 'exact'). cardsRemainingInShoe = undealt cards, i.e. ShoeProvider.remaining() (API 'remaining' field for ApiShoe).",
+          "rounding": "trunc",
+          "roundingNote": "Math.trunc toward zero: +2.9 -> +2, -0.7 -> 0, -1.3 -> -1. State the mode in every result.",
+          "divideByZeroGuard": "cannot occur: reshuffle happens at the cut card with >= 10% of the shoe left (penetration <= 0.9)"
+        },
+        "source": ".claude/skills/card-counting-systems (BlackjackPilot 'Card Counting Systems Compared'; Wizard of Odds introduction to card counting)"
+      },
+      "bet": {
+        "type": "ramp",
+        "ramp": {
+          "id": "hilo-1-8",
+          "driver": "trueCount",
+          "rounding": "trunc",
+          "steps": [
+            { "minCount": -99, "units": 1 },
+            { "minCount": 2, "units": 2 },
+            { "minCount": 3, "units": 4 },
+            { "minCount": 4, "units": 6 },
+            { "minCount": 5, "units": 8 }
+          ],
+          "rule": "pick the last step whose minCount <= TC (TC already truncated)"
+        },
+        "timing": "bet is chosen BEFORE the deal of the round, from the count after the previous round (and after any reshuffle, i.e. TC 0 -> 1 unit on a fresh shoe)",
+        "wongOutBelow": null,
+        "source": ".claude/skills/bet-spread-design (6-deck Hi-Lo rule of thumb: ~+0.5% player edge per +1 TC; ramp starts at TC +2)"
+      },
+      "params": {
+        "baseUnit": { "default": 1 },
+        "startingBankroll": { "default": 1000, "unit": "base units" },
+        "rounding": { "default": "trunc", "options": ["trunc", "floor", "round"] },
+        "deckEstimation": { "default": "exact", "options": ["exact", "half"] }
+      },
+      "notes": "Plays exactly the same decisions as basic-flat, so on the same seeded shoe every round has identical cards; only the stake differs. See benchmarks.md invariant I-1."
+    },
+    {
+      "id": "mimic-dealer",
+      "name": "Mimic the Dealer",
+      "play": {
+        "type": "rule",
+        "rule": [
+          "If total < 17: hit.",
+          "If total >= 18, or hard 17: stand.",
+          "Soft 17: stand when the table is S17 (dealerHitsSoft17=false); hit when the table is H17 (dealerHitsSoft17=true).",
+          "Never double, never split (pairs are played as totals: A,A = soft 12 -> hit; 8,8 = hard 16 -> hit), never surrender, never take insurance."
+        ],
+        "followsTableSoft17": true
+      },
+      "bet": { "type": "flat", "units": 1 },
+      "params": { "baseUnit": { "default": 1 } },
+      "notes": "Player naturals are still paid at blackjackPays (no decision involved). The cost of this strategy comes mainly from the player busting first: when both bust, the player loses.",
+      "source": "Definition as used by Wizard of Odds ('mimic the dealer': hit 16 or less, stand 17 or more, never double or split), quoted via search; see benchmarks.md."
+    },
+    {
+      "id": "never-bust",
+      "name": "Never Bust",
+      "play": {
+        "type": "chart-with-override",
+        "chart": "common.chartByRules",
+        "override": "If the hand is HARD 12 or more, stand whenever the (collapsed) chart action would be H. All other actions follow basic strategy unchanged.",
+        "consequences": [
+          "Hard 12-16 vs 7, 8, 9, 10, A: stand (basic strategy hits).",
+          "Hard 12 vs 2 and 3: stand (basic strategy hits).",
+          "Soft hands: play basic strategy (hit/double); a soft hand cannot bust on the next card. Once a soft hand becomes hard 12+ the override applies (stand).",
+          "Doubles: as basic strategy (all chart doubles are on hard 9-11 or soft totals, which cannot bust).",
+          "Splits: as basic strategy (P/Ph cells). A pair that is not split is played by its total, so e.g. 6,6 vs 7 (chart H, hard 12) stands; 4,4 vs 2 (hard 8) hits.",
+          "Surrender: as basic strategy if the rules allow it (off in every draft preset).",
+          "Insurance: decline."
+        ]
+      },
+      "bet": { "type": "flat", "units": 1 },
+      "params": { "baseUnit": { "default": 1 } },
+      "source": "Definition as used by Wizard of Odds ('never hit a hard 12 or more, otherwise correct basic strategy'), quoted via search; see benchmarks.md."
+    },
+    {
+      "id": "basic-martingale",
+      "name": "Basic Strategy + Martingale",
+      "play": {
+        "type": "chart",
+        "chart": "common.chartByRules",
+        "deviations": "none"
+      },
+      "bet": {
+        "type": "martingale",
+        "rule": [
+          "First round of a session and after a WIN: bet = 1 base unit.",
+          "After a LOSS: bet = 2 x the previous INITIAL bet (the doubled/split extra stakes are not part of the progression).",
+          "After a PUSH: bet unchanged.",
+          "Before placing the next bet: if it would exceed tableMax, or exceed the current bankroll, record a 'busted progression' event and bet 1 base unit instead.",
+          "If the bankroll is below tableMin (1 unit), the session ends: 'ruined'."
+        ],
+        "outcomeOfRound": "Classify by the NET result of the whole round (all split hands, doubled stakes, blackjack payout, surrender): net > 0 = win, net < 0 = loss, net = 0 = push. Examples: blackjack = win; doubled hand lost = loss; split hands +1 and -1 = push; split hands +2 and -1 = win.",
+        "extraStakes": "Doubles and splits are still played per basic strategy when the bankroll can cover the extra stake; otherwise they collapse (D->H, Ds->S, P->play the total) as in rules-spec section 9."
+      },
+      "params": {
+        "baseUnit": { "default": 1 },
+        "tableMin": { "default": 1, "unit": "base units" },
+        "tableMax": { "default": 500, "unit": "base units", "note": "1-2-4-...-256 then 512 > 500: a run of 9 straight losses busts the progression (net -511 units)" },
+        "startingBankroll": { "default": 1000, "unit": "base units" },
+        "stopLoss": { "default": "bankroll < tableMin", "note": "session ends when the next minimum bet cannot be covered" },
+        "stopWin": { "default": null, "unit": "base units of profit", "note": "optional; session ends when profit >= stopWin" }
+      },
+      "reports": ["EV per round", "EV per unit wagered (must match basic-flat within tolerance)", "average bet", "max bet reached", "busted progressions", "% sessions ruined", "median and 5th/95th percentile session result"],
+      "source": ".claude/skills/betting-systems",
+      "notes": "Plays the same decisions as basic-flat (except when bankroll prevents a double/split), so cards are identical on the same seed; see benchmarks.md invariant I-1."
+    }
+  ]
+}

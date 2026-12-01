@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker.tsbuildinfo",
+    "lib": ["ES2023", "WebWorker"],
+    "types": ["vite/client"]
+  },
+  "include": [
+    "src/**/*.worker.ts",
+    "src/types",
+    "src/engine",
+    "src/shoe",
+    "src/strategies",
+    "src/sim",
+    "data/**/*.json"
+  ]
+}
